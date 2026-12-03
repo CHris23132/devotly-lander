@@ -48,11 +48,6 @@ export default function Footer() {
           <h2 className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[var(--dev-ink)]">Company</h2>
           <ul className="mt-4 space-y-2.5 text-sm font-semibold">
             <li>
-              <a className="text-[var(--dev-muted)] hover:text-[var(--dev-ink)]" href="/about">
-                About us
-              </a>
-            </li>
-            <li>
               <a className="text-[var(--dev-muted)] hover:text-[var(--dev-ink)]" href="#top">
                 Devotly
               </a>
