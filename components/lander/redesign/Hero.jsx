@@ -61,8 +61,15 @@ function PhoneScene({ step }) {
                 width={40} height={40} alt="" />
               <div className={styles.notification}>
                 <span className={styles.notificationIcon} aria-hidden="true">
-                  <span>Cherry</span>
-                  <span>Pop</span>
+                  <Image
+                    className={styles.notificationIconImage}
+                    src="/assets/cherrylogo1.png"
+                    alt=""
+                    width={128}
+                    height={128}
+                    sizes="64px"
+                    quality={90}
+                  />
                 </span>
                 <div className={styles.notificationCopy}>
                   <strong className={styles.notificationTitle}>{alert.title}</strong>

@@ -372,24 +372,21 @@
 }
 
 .notificationIcon {
-  display: grid;
-  place-content: center;
-  place-items: center;
-  gap: 0;
-  padding: 1px 2px;
-  color: #fff;
-  background: linear-gradient(160deg, #1c4a89 0%, #12325e 100%);
-  font-family: var(--notif-font);
-  font-weight: 600;
-  font-size: 7px;
-  line-height: 1.05;
-  letter-spacing: -.015em;
-  text-align: center;
-  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 30%);
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  background: #fff;
+  box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 8%);
 }
 
-.notificationIcon span {
+.notificationIconImage {
   display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  /* Crop the logo's black square corners so the white badge fills the iOS icon */
+  transform: scale(1.12);
 }
 
 .notificationCopy {
