@@ -196,8 +196,11 @@ export default function RedesignHero() {
           <ul className={styles.featureList} role="list" aria-label="Devotly features">
             {scenes.map(({ label, feature, description }, index) => (
               <li key={label} data-active={index === scene.index}>
-                <strong>{feature}</strong>
-                <span>{description}</span>
+                <span className={styles.featureNumber} aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                <div>
+                  <strong>{feature}</strong>
+                  <span>{description}</span>
+                </div>
               </li>
             ))}
           </ul>

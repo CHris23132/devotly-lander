@@ -469,8 +469,18 @@
 }
 
 .featureList li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
   width: fit-content;
   max-width: 100%;
+}
+
+.featureList .featureNumber {
+  flex: 0 0 2ch;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .featureList li[data-active="true"] {

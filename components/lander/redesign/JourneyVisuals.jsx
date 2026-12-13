@@ -43,18 +43,19 @@ function PhoneVisual({ visual }) {
   )
 }
 
-function AgentVisual({ chapter, index }) {
+function AgentVisual({ chapter, index, wide }) {
   const marker = useId()
+  const paths = [20, 60, 100].map((end) => `M 39 60 C 47 60 47 ${end} 55 ${end}`)
   return (
-    <div className={styles.agentVisual}>
+    <div className={styles.agentVisual} data-wide={wide}>
       <svg className={styles.agentArrows} viewBox="0 0 100 120" preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <marker id={marker} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto">
             <path d="M 0 0 L 10 5 L 0 10 z" fill="#316ecb" />
           </marker>
         </defs>
-        {[20, 60, 100].map((end, order) => (
-          <path key={end} d={`M 39 60 C 47 60 47 ${end} 55 ${end}`}
+        {paths.map((path, order) => (
+          <path key={path} d={path}
             data-selected={order === index} markerEnd={`url(#${marker})`} />
         ))}
       </svg>
@@ -139,9 +140,9 @@ function LoyaltyVisual({ visual, animate }) {
   )
 }
 
-export default function JourneyVisual({ chapter, index, animate = false }) {
+export default function JourneyVisual({ chapter, index, animate = false, wide = false }) {
   const visual = chapter.steps[index].visual
   if (chapter.id === "native-app") return <PhoneVisual visual={visual} />
-  if (chapter.id === "goals") return <AgentVisual chapter={chapter} index={index} />
+  if (chapter.id === "goals") return <AgentVisual chapter={chapter} index={index} wide={wide} />
   return <LoyaltyVisual visual={visual} animate={animate} />
 }

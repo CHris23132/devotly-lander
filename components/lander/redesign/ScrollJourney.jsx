@@ -1,10 +1,20 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { Fragment, useEffect, useRef, useState } from "react"
 import JourneyVisual from "./JourneyVisuals"
-import { benchmarks, chapters, finalCall, outcomes } from "./journeyContent"
-import heroStyles from "./Hero.module.css"
+import { registerJourneyScene, scheduleJourneyFrame } from "./journeyScroll"
+import { chapters, outcomes } from "./journeyContent"
+import JourneyEnd from "./JourneyEnd"
 import styles from "./Journey.module.css"
+
+const clamp = (value) => Math.max(0, Math.min(1, value))
+const ease = (value) => value * value * (3 - 2 * value)
+
+function readChapterEntry(track, scene) {
+  const distance = track.getBoundingClientRect().top - Number.parseFloat(getComputedStyle(scene).top)
+  const height = window.innerHeight
+  return { distance, arrival: ease(clamp((.55 - distance / height) / .54)) }
+}
 
 function ChapterHeading({ chapter }) {
   return (
@@ -16,16 +26,27 @@ function ChapterHeading({ chapter }) {
   )
 }
 
-function Chapter({ chapter, showHeading }) {
+function Chapter({ chapter, isFirst, hasNext }) {
   const section = useRef(null)
   const glow = useRef(null)
   const stage = useRef(null)
   const track = useRef(null)
   const scene = useRef(null)
-  const scroll = useRef({ frame: undefined, visible: false, index: 0 })
+  const tail = useRef(null)
+  const activeIndex = useRef(0)
   const [active, setActive] = useState(0)
   const [motion, setMotion] = useState(false)
   const [stageVisible, setStageVisible] = useState(false)
+  const [wideAgent, setWideAgent] = useState(false)
+
+  useEffect(() => {
+    if (chapter.id !== "goals") return
+    const width = window.matchMedia("(min-width: 761px)")
+    const sync = () => setWideAgent(width.matches)
+    sync()
+    width.addEventListener("change", sync)
+    return () => width.removeEventListener("change", sync)
+  }, [chapter.id])
 
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)")
@@ -39,200 +60,273 @@ function Chapter({ chapter, showHeading }) {
     if (!motion) return
     const element = section.current
     const glowElement = glow.current
-    const activity = scroll.current
     const trackElement = track.current
     const sceneElement = scene.current
+    const tailElement = tail.current
+    const nextHandoff = hasNext ? element.nextElementSibling : null
     const steps = Array.from(sceneElement.querySelectorAll("[data-journey-step]"))
-    const clamp = (value) => Math.max(0, Math.min(1, value))
-    const ease = (value) => value * value * (3 - 2 * value)
+    const visualLayers = Array.from(stage.current.children)
 
-    function paint() {
-      activity.frame = undefined
-      const inset = Number.parseFloat(getComputedStyle(sceneElement).top)
-      const travel = Math.max(1, trackElement.offsetHeight - sceneElement.offsetHeight)
-      const progress = clamp((inset - trackElement.getBoundingClientRect().top) / travel)
-      const position = clamp((progress - .08) / .84) * (steps.length - 1)
-      const index = Math.round(position)
+    function measure() {
+      const { distance: entryDistance, arrival } = readChapterEntry(trackElement, sceneElement)
+      const travel = Math.max(1, trackElement.offsetHeight - sceneElement.offsetHeight - (tailElement?.offsetHeight ?? 0))
+      const progress = clamp(-entryDistance / travel)
+      const position = clamp((progress - .045) / .91) * (steps.length - 1)
+      const index = Math.round(position + (position >= activeIndex.current ? -.045 : .045))
       const glowOffset = Math.max(-90, Math.min(140, -element.getBoundingClientRect().top * .09))
+      const exit = nextHandoff ? ease(clamp((.60 - nextHandoff.getBoundingClientRect().top / window.innerHeight) / .56)) : 0
 
-      for (const [order, step] of steps.entries()) {
-        const delta = order - position
-        const distance = clamp(Math.abs(delta))
-        const upcoming = delta >= 0
-        const opacity = 1 - ease(clamp((distance - .14) / (upcoming ? .80 : .41)))
-        step.style.setProperty("--step-opacity", opacity.toFixed(3))
-        step.style.setProperty("--step-depth", `${Math.round(distance * (upcoming ? -385 : 90))}px`)
-        step.style.setProperty("--step-drift", `${Math.round(distance * (upcoming ? 44 : -28))}px`)
-      }
+      return () => {
+        sceneElement.style.setProperty("--chapter-arrival", arrival.toFixed(3))
+        sceneElement.style.setProperty("--chapter-entry-lift", `${(Math.max(0, entryDistance) * -.52).toFixed(2)}px`)
+        sceneElement.style.setProperty("--chapter-progress", ((position + 1) / steps.length).toFixed(3))
 
-      glowElement.style.transform = `translateY(${glowOffset}px)`
-      if (activity.index !== index) {
-        activity.index = index
-        setActive(index)
+        for (const [order, step] of steps.entries()) {
+          const delta = order - position
+          const distance = clamp(Math.abs(delta))
+          const upcoming = delta >= 0
+          const opacity = 1 - ease(clamp((distance - .14) / (upcoming ? .80 : .41)))
+          if (wideAgent) {
+            const sequenceOpacity = ease(clamp(1 - delta / .78))
+            step.style.setProperty("--sequence-opacity", sequenceOpacity.toFixed(3))
+            step.style.setProperty("--sequence-depth", `${((1 - sequenceOpacity) * -240).toFixed(2)}px`)
+            step.style.setProperty("--connector-opacity", ease(clamp((position - order - .3) / .52)).toFixed(3))
+          }
+          step.style.setProperty("--step-opacity", opacity.toFixed(3))
+          step.style.setProperty("--step-depth", `${(distance * (upcoming ? -385 : 90)).toFixed(2)}px`)
+          step.style.setProperty("--step-drift", `${(distance * (upcoming ? 44 : -28)).toFixed(2)}px`)
+          const visual = visualLayers[order]
+          const visualOpacity = 1 - ease(clamp((distance - .12) / (upcoming ? .79 : .56)))
+          visual.style.setProperty("--visual-opacity", visualOpacity.toFixed(3))
+          visual.style.setProperty("--visual-depth", `${(distance * (upcoming ? -245 : 55)).toFixed(2)}px`)
+        }
+
+        glowElement.style.transform = `translateY(${glowOffset}px)`
+        sceneElement.style.setProperty("--chapter-exit", exit.toFixed(3))
+        if (activeIndex.current !== index) {
+          activeIndex.current = index
+          setActive(index)
+        }
       }
     }
 
-    function onScroll() {
-      if (activity.visible && activity.frame === undefined) activity.frame = requestAnimationFrame(paint)
-    }
-
-    const visibility = new IntersectionObserver(([entry]) => {
-      activity.visible = entry.isIntersecting
-      onScroll()
-    })
-    visibility.observe(element)
+    const unregister = registerJourneyScene(element, measure)
     const stageObserver = new IntersectionObserver(([entry]) => setStageVisible(entry.intersectionRatio >= .35), { threshold: .35 })
     stageObserver.observe(stage.current)
-    paint()
-    window.addEventListener("resize", onScroll)
-    window.addEventListener("scroll", onScroll, { passive: true })
     return () => {
-      visibility.disconnect()
+      unregister()
       stageObserver.disconnect()
-      cancelAnimationFrame(activity.frame)
-      activity.frame = undefined
-      activity.visible = false
       glowElement.style.removeProperty("transform")
+      for (const property of ["--chapter-exit", "--chapter-arrival", "--chapter-entry-lift", "--chapter-progress"]) {
+        sceneElement.style.removeProperty(property)
+      }
+      for (const visual of visualLayers) {
+        visual.style.removeProperty("--visual-opacity")
+        visual.style.removeProperty("--visual-depth")
+      }
       for (const step of steps) {
         step.style.removeProperty("--step-opacity")
         step.style.removeProperty("--step-depth")
         step.style.removeProperty("--step-drift")
+        step.style.removeProperty("--sequence-opacity")
+        step.style.removeProperty("--sequence-depth")
+        step.style.removeProperty("--connector-opacity")
       }
-      window.removeEventListener("resize", onScroll)
-      window.removeEventListener("scroll", onScroll)
     }
-  }, [motion])
+  }, [hasNext, motion, wideAgent])
 
   const total = chapter.steps.length
   const format = (number) => String(number).padStart(2, "0")
 
   return (
     <section id={chapter.id} className={styles.chapter} ref={section} aria-labelledby={`${chapter.id}-title`}>
-      <div ref={glow} className={styles.chapterGlow} aria-hidden="true" />
+      <div ref={glow} className={styles.chapterGlow} data-number={chapter.label.slice(0, 2)} aria-hidden="true" />
       <div className={styles.journeyShell}>
-        {showHeading && <ChapterHeading chapter={chapter} />}
-        <div id={showHeading ? undefined : "get-started"} className={styles.chapterGrid} ref={track} style={{ "--step-count": total }}>
-          <div className={styles.chapterScene} ref={scene}>
-            <div className={styles.pin}>
-              <div className={styles.stage} ref={stage}>
-                {chapter.steps.map(({ title }, index) => (
-                  <div key={title} className={styles.layer} data-active={index === active} aria-hidden={index !== active}>
-                    <JourneyVisual chapter={chapter} index={index} animate={motion && stageVisible && index === active} />
-                  </div>
+        <div id={isFirst ? "get-started" : undefined} className={styles.chapterGrid} ref={track} style={{ "--step-count": total }}>
+          <div className={styles.chapterScene} ref={scene} data-chapter-pin>
+            <div className={styles.chapterSceneContent}>
+              <div className={styles.pin}>
+                <div className={styles.stage} ref={stage}>
+                  {chapter.steps.map(({ title }, index) => (
+                    <div key={title} className={styles.layer} data-active={index === active} aria-hidden={index !== active}>
+                      <JourneyVisual chapter={chapter} index={index} animate={motion && stageVisible && index === active} wide={chapter.id === "goals"} />
+                    </div>
+                  ))}
+                </div>
+                <div className={styles.chapterProgress} role="progressbar" aria-label={`${chapter.label} progress`}
+                  aria-valuemin={1} aria-valuemax={total} aria-valuenow={active + 1}>
+                  <span aria-hidden="true">{format(active + 1)} / {format(total)}</span>
+                  <span className={styles.progressTrack} aria-hidden="true">
+                    <span style={{ "--initial-progress": (active + 1) / total }} />
+                  </span>
+                </div>
+              </div>
+              <ol className={styles.steps}>
+                {chapter.steps.map(({ title, body, metric }, index) => (
+                  <li key={title} data-journey-step={index} data-active={index === active} aria-current={motion && index === active ? "step" : undefined} aria-hidden={motion && (wideAgent ? index > active : index !== active) ? true : undefined}>
+                    <div className={styles.stepCopy}>
+                      <span className={styles.stepNumber} aria-hidden="true">{format(index + 1)}</span>
+                      <h3>{title}</h3>
+                      <p>{body}</p>
+                      {metric && <p className={styles.metric}>{metric}</p>}
+                    </div>
+                    {chapter.id === "goals" && index < total - 1 && (
+                      <span className={styles.agentStepArrow} aria-hidden="true">→</span>
+                    )}
+                    <div className={styles.inlineVisual}>
+                      <JourneyVisual chapter={chapter} index={index} />
+                    </div>
+                  </li>
                 ))}
-              </div>
-              <div className={styles.chapterProgress} role="progressbar" aria-label={`${chapter.label} progress`}
-                aria-valuemin={1} aria-valuemax={total} aria-valuenow={active + 1}>
-                <span aria-hidden="true">{format(active + 1)} / {format(total)}</span>
-                <span className={styles.progressTrack} aria-hidden="true">
-                  <span style={{ transform: `scaleX(${(active + 1) / total})` }} />
-                </span>
-              </div>
+              </ol>
             </div>
-            <ol className={styles.steps}>
-              {chapter.steps.map(({ title, body, metric }, index) => (
-                <li key={title} data-journey-step={index} data-active={index === active} aria-current={motion && index === active ? "step" : undefined} aria-hidden={motion && index !== active ? true : undefined}>
-                  <div className={styles.stepCopy}>
-                    <span className={styles.stepNumber} aria-hidden="true">{format(index + 1)}</span>
-                    <h3>{title}</h3>
-                    <p>{body}</p>
-                    {metric && <p className={styles.metric}>{metric}</p>}
-                  </div>
-                  <div className={styles.inlineVisual}>
-                    <JourneyVisual chapter={chapter} index={index} />
-                  </div>
-                </li>
-              ))}
-            </ol>
           </div>
+          {hasNext && <div className={styles.chapterTail} ref={tail} aria-hidden="true" />}
         </div>
       </div>
     </section>
   )
 }
 
-function JourneyIntro({ chapter }) {
+function RewardsStack({ chapter }) {
+  const section = useRef(null)
+  const track = useRef(null)
+  const [seen, setSeen] = useState(() => new Set())
+
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)")
+    const element = section.current
+    const stack = track.current
+    const cards = [...stack.children]
+    const observer = new IntersectionObserver((entries) => {
+      if (preference.matches) return
+      const entering = entries.filter((entry) => entry.isIntersecting)
+      if (!entering.length) return
+      setSeen((prior) => new Set([...prior, ...entering.map(({ target }) => cards.indexOf(target))]))
+      for (const { target } of entering) observer.unobserve(target)
+    }, { threshold: .64 })
+    cards.forEach((card) => observer.observe(card))
+
+    const unregister = registerJourneyScene(element, () => {
+      if (preference.matches) return
+      const { arrival } = readChapterEntry(stack, cards[0])
+      const ghostOffset = Math.max(-90, Math.min(140, -element.getBoundingClientRect().top * .09))
+      return () => {
+        stack.style.setProperty("--stack-arrival", arrival.toFixed(3))
+        element.style.setProperty("--stack-ghost-offset", `${ghostOffset}px`)
+      }
+    })
+
+    return () => {
+      observer.disconnect()
+      unregister()
+    }
+  }, [])
+
+  return (
+    <section id={chapter.id} className={styles.chapter} aria-labelledby={`${chapter.id}-title`} ref={section}>
+      <div className={styles.chapterGlow} data-number={chapter.label.slice(0, 2)} aria-hidden="true" />
+      <div className={styles.journeyShell}>
+        <ol className={`${styles.chapterGrid} ${styles.rewardsStack}`} ref={track}>
+          {chapter.steps.map(({ title, body }, index) => (
+            <li className={styles.stackCard} key={title} style={{ "--order": index }}>
+              <div className={styles.stackContent}>
+                <div className={styles.stepCopy}>
+                  <span className={styles.stepNumber} aria-hidden="true">0{index + 1}</span>
+                  <h3>{title}</h3>
+                  <p>{body}</p>
+                </div>
+                <div className={styles.stackVisual}>
+                  <JourneyVisual chapter={chapter} index={index} animate={seen.has(index)} />
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )
+}
+
+function ChapterHandoff({ chapter, isFirst }) {
   const intro = useRef(null)
   const handoff = useRef(null)
-  const pendingFrame = useRef(null)
 
   useEffect(() => {
     const element = intro.current
     const viewport = handoff.current
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)")
-    const clamp = (value) => Math.max(0, Math.min(1, value))
+    const nextChapter = element.nextElementSibling
+    const nextTrack = nextChapter.querySelector(`.${styles.chapterGrid}`)
+    const nextScene = nextTrack.firstElementChild
 
-    function paint() {
-      pendingFrame.current = null
+    function measure() {
       if (preference.matches) return
       const height = viewport.offsetHeight
       const entry = height * .67
       const top = element.getBoundingClientRect().top
-      const progress = clamp((entry - top) / (entry + element.offsetHeight - height))
-      const ease = (value) => value * value * (3 - 2 * value)
-      viewport.style.setProperty("--bloom-progress", progress.toFixed(3))
-      viewport.style.setProperty("--headline-approach", ease(clamp((progress - .03) / .69)).toFixed(3))
-      viewport.style.setProperty("--phone-approach", ease(clamp((progress - .13) / .7)).toFixed(3))
-      viewport.style.setProperty("--outcome-approach", ease(clamp((progress - .37) / .53)).toFixed(3))
+      const span = nextChapter.getBoundingClientRect().top - top
+      const progress = clamp((entry - top) / Math.max(1, entry + span - height))
+      const { arrival } = readChapterEntry(nextTrack, nextScene)
+      return () => {
+        viewport.style.setProperty("--title-departure", arrival.toFixed(3))
+        viewport.style.setProperty("--bloom-progress", progress.toFixed(3))
+        viewport.style.setProperty("--handoff-cover", ease(clamp(progress / .59)).toFixed(3))
+        viewport.style.setProperty("--handoff-lift", `${(Math.max(0, top) * -.72).toFixed(2)}px`)
+        viewport.style.setProperty("--headline-approach", ease(clamp((progress - (isFirst ? .03 : .23)) / (isFirst ? .69 : .58))).toFixed(3))
+        viewport.style.setProperty("--visual-approach", ease(clamp((progress - (isFirst ? .13 : .31)) / (isFirst ? .7 : .56))).toFixed(3))
+        viewport.style.setProperty("--outcome-approach", ease(clamp((progress - .37) / .53)).toFixed(3))
+      }
     }
 
-    function schedule() {
-      if (!preference.matches && pendingFrame.current === null) pendingFrame.current = requestAnimationFrame(paint)
-    }
-
-    window.addEventListener("scroll", schedule, { passive: true })
-    window.addEventListener("resize", schedule)
-    preference.addEventListener("change", schedule)
-    paint()
+    const unregister = registerJourneyScene(element, measure)
+    preference.addEventListener("change", scheduleJourneyFrame)
     return () => {
-      window.removeEventListener("scroll", schedule)
-      window.removeEventListener("resize", schedule)
-      preference.removeEventListener("change", schedule)
-      cancelAnimationFrame(pendingFrame.current)
-      pendingFrame.current = null
+      unregister()
+      preference.removeEventListener("change", scheduleJourneyFrame)
     }
-  }, [])
+  }, [isFirst])
 
   return (
-    <section id="pillars" className={styles.journeyIntro} ref={intro} aria-labelledby={`${chapter.id}-title`}>
-      <span id="how-it-works" className={styles.journeyAnchor} aria-hidden="true" />
+    <div id={isFirst ? "pillars" : undefined} className={styles.journeyIntro} ref={intro} data-handoff={chapter.id}>
+      {isFirst && <span id="how-it-works" className={styles.journeyAnchor} aria-hidden="true" />}
       <div className={styles.handoffViewport} ref={handoff}>
         <div className={styles.frostBloom} aria-hidden="true" />
         <div className={`${styles.journeyShell} ${styles.handoffContent}`}>
           <div className={styles.handoffHeadline}><ChapterHeading chapter={chapter} /></div>
-          <div className={styles.handoffPhone} aria-hidden="true">
+          <div className={styles.handoffVisual} aria-hidden="true">
             <JourneyVisual chapter={chapter} index={0} />
           </div>
-          <div className={styles.outcomeBand} aria-label="What Devotly helps you achieve">
-            <ul>{outcomes.map((outcome) => <li key={outcome}>{outcome}</li>)}</ul>
-          </div>
+          {isFirst && (
+            <div className={styles.outcomeBand} aria-label="What Devotly helps you achieve">
+              <div className={styles.outcomeTrack}>
+                {[false, true].map((duplicate) => (
+                  <ul key={String(duplicate)} aria-hidden={duplicate || undefined}>
+                    {outcomes.map((outcome) => <li key={outcome}>{outcome}</li>)}
+                  </ul>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
-    </section>
+    </div>
   )
 }
 
 export default function ScrollJourney() {
   return (
     <div className={styles.journey}>
-      <JourneyIntro chapter={chapters[0]} />
+      {chapters.map((chapter, index) => (
+        <Fragment key={chapter.id}>
+          <ChapterHandoff chapter={chapter} isFirst={index === 0} />
+          {chapter.id === "rewards"
+            ? <RewardsStack chapter={chapter} />
+            : <Chapter chapter={chapter} isFirst={index === 0} hasNext />}
+        </Fragment>
+      ))}
 
-      {chapters.map((chapter, index) => <Chapter key={chapter.id} chapter={chapter} showHeading={index > 0} />)}
-
-      <aside className={styles.benchmarks} aria-label="Mobile commerce benchmarks">
-        <div className={styles.journeyShell}>
-          <ul>{benchmarks.claims.map((claim) => <li key={claim}>{claim}</li>)}</ul>
-          <p>{benchmarks.note}</p>
-        </div>
-      </aside>
-
-      <section className={styles.finalCall} aria-labelledby="journey-final-title">
-        <h2 id="journey-final-title">{finalCall.title} <em>{finalCall.accent}</em></h2>
-        <div className={styles.finalActions}>
-          <a className={heroStyles.primary} href="#get-started">{finalCall.primary} <span aria-hidden="true">↗</span></a>
-          <a className={heroStyles.secondary} href="#how-it-works">{finalCall.secondary}</a>
-        </div>
-      </section>
+      <JourneyEnd />
     </div>
   )
 }
