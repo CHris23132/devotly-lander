@@ -1,23 +1,16 @@
 import Footer from "@/components/lander/Footer.jsx"
-import Goals from "@/components/lander/Goals.jsx"
-import HowItWorks from "@/components/lander/HowItWorks.jsx"
-import NativeApp from "@/components/lander/NativeApp.jsx"
 import RedesignHero, { RedesignNav } from "@/components/lander/redesign/Hero.jsx"
-import Onboarding from "@/components/lander/Onboarding.jsx"
-import Pillars from "@/components/lander/Pillars.jsx"
+import ScrollJourney from "@/components/lander/redesign/ScrollJourney.jsx"
+import journeyStyles from "@/components/lander/redesign/Journey.module.css"
 
 export default function HomePage() {
   return (
     <div id="top" className="min-h-screen antialiased">
       <RedesignNav />
-      <div className="lander-page">
+      <div className={`lander-page ${journeyStyles.texturedPage}`}>
         <main id="main">
           <RedesignHero />
-          <Pillars />
-          <HowItWorks />
-          <Goals />
-          <Onboarding />
-          <NativeApp />
+          <ScrollJourney />
         </main>
         <Footer />
       </div>
