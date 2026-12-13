@@ -138,19 +138,20 @@
 }
 
 .featureList li + li {
-  margin-top: 10px;
+  margin-top: 12px;
 }
 
 .featureList strong {
   color: var(--ink);
-  font-size: 14px;
+  font-size: clamp(15px, 1.24vw, 18px);
   font-weight: 700;
+  line-height: 1.25;
 }
 
 .featureList span {
   display: block;
   color: #405678;
-  font-size: 13px;
+  font-size: clamp(13.5px, 1.08vw, 15.5px);
   line-height: 1.4;
 }
 
@@ -471,14 +472,14 @@
 .featureList li {
   display: flex;
   align-items: baseline;
-  gap: 10px;
+  gap: 12px;
   width: fit-content;
   max-width: 100%;
 }
 
 .featureList .featureNumber {
   flex: 0 0 2ch;
-  font-size: 12px;
+  font-size: clamp(12px, 1vw, 14px);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }

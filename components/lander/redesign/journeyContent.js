@@ -93,6 +93,17 @@ export const chapters = [
         body: "Reward reviews from real purchasers, approve them first, and show them on product pages and in the app.",
         visual: { kind: "reviews", label: "Verified purchase", ratingLabel: "Example five-star review", detail: "Love the jacket. Exactly as pictured.", photo: storefront },
       },
+      {
+        title: "Welcome offer popup",
+        body: "Give first-time shoppers a reason to buy with a welcome offer. Capture their email or phone number with consent so you can follow up with offers and reminders.",
+        visual: {
+          kind: "welcome",
+          screen: storefront,
+          alt: "Cherry Pop Vintage storefront behind a welcome offer",
+          title: "Unlock your welcome deal",
+          detail: "Discover your first-order offer",
+        },
+      },
     ],
   },
 ]

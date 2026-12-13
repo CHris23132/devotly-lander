@@ -91,7 +91,7 @@ header > .shell {
 .skip-link {
   position: absolute;
   left: 1rem;
-  top: -4rem;
+  top: 1rem;
   z-index: 80;
   border-radius: 10px;
   border: 1px solid var(--dev-ink);
@@ -102,8 +102,9 @@ header > .shell {
   box-shadow: 4px 4px 0 var(--dev-ink);
 }
 
-.skip-link:focus {
-  top: 1rem;
+.skip-link:not(:focus-visible) {
+  clip-path: inset(50%);
+  pointer-events: none;
 }
 
 .kicker {

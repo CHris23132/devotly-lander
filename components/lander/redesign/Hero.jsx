@@ -3,16 +3,8 @@
 import { useEffect, useRef, useState } from "react"
 import { Text, View } from "react-native-web"
 import Image from "next/image"
-import Logo from "../Logo"
 import { AgentScene, RewardsScene } from "./OfferScenes"
 import styles from "./Hero.module.css"
-
-const links = [
-  ["#pillars", "Product"],
-  ["#how-it-works", "How it works"],
-  ["#goals", "Campaigns"],
-  ["#native-app", "Mobile app"],
-]
 
 const previews = [
   {
@@ -34,34 +26,6 @@ const alerts = [
   { title: "Your $30 offer is waiting", message: "Spend $150 and save $30 on your next order.", position: "92% 25%", portrait: "1239291" },
   { title: "You have 250 points", message: "You’re closer to a free vintage hat.", position: "6% 62%", portrait: "415829" },
 ]
-
-export function RedesignNav() {
-  const [open, setOpen] = useState(false)
-
-  return (
-    <header className={styles.header} onKeyDown={(event) => {
-      if (event.key === "Escape" && open) {
-        setOpen(false)
-        event.currentTarget.querySelector("button")?.focus()
-      }
-    }}>
-      <a className="skip-link" href="#main">Skip to content</a>
-      <div className={styles.navBar}>
-        <Logo />
-        <button className={styles.menuButton} type="button" aria-expanded={open}
-          aria-controls="redesign-navigation" onClick={() => setOpen(!open)}>
-          {open ? "Close" : "Menu"}
-        </button>
-        <nav id="redesign-navigation" className={styles.navigation} data-open={open} aria-label="Primary">
-          {links.map(([href, label]) => (
-            <a key={href} href={href} onClick={() => setOpen(false)}>{label}</a>
-          ))}
-          <a href="#get-started" className={styles.primary} onClick={() => setOpen(false)}>Get started <span aria-hidden="true">↗</span></a>
-        </nav>
-      </div>
-    </header>
-  )
-}
 
 function PhoneScene({ step }) {
   const selected = step % previews.length
@@ -113,6 +77,8 @@ function PhoneScene({ step }) {
     </div>
   )
 }
+
+const rotateHeadlines = process.env.NEXT_PUBLIC_ROTATING_HERO_HEADLINES === "true"
 
 const scenes = [
   { label: "Mobile app", feature: "Mobile App Built For You", description: "Your own iOS & Android app for your shoppers",
@@ -186,12 +152,12 @@ export default function RedesignHero() {
     <section className={styles.hero} aria-labelledby="redesign-title">
       <div className={styles.layout}>
         <View dataSet={{ heroPart: "copy" }}>
-          <h1 id="redesign-title" className={styles.sceneHeadlines}>
-            {scenes.map(({ label, headline, accent }, index) => (
+          <h1 id="redesign-title" className={rotateHeadlines ? styles.sceneHeadlines : undefined}>
+            {rotateHeadlines ? scenes.map(({ label, headline, accent }, index) => (
               <span key={label} data-active={scene.index === index} aria-hidden={scene.index !== index}>
                 {headline} <em>{accent}</em>
               </span>
-            ))}
+            )) : <>One solution to grow lifetime <em>customer value</em></>}
           </h1>
           <ul className={styles.featureList} role="list" aria-label="Devotly features">
             {scenes.map(({ label, feature, description }, index) => (

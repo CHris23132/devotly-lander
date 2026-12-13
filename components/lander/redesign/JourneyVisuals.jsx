@@ -11,6 +11,17 @@ function PhoneVisual({ visual }) {
         <div className={styles.deviceScreen}>
           <Image src={`/demo-iphone/${visual.screen}.png`} alt={visual.alt} fill sizes="180px" />
           <span className={styles.deviceIsland} aria-hidden="true" />
+          {visual.kind === "welcome" && (
+            <div className={styles.welcomePopup}>
+              <div className={styles.welcomeSheet}>
+                <strong>{visual.title}</strong>
+                <p>{visual.detail}</p>
+                <div className={styles.scratchTiles} aria-hidden="true">
+                  <span>✦</span><span>✦</span><span>✦</span>
+                </div>
+              </div>
+            </div>
+          )}
           {visual.kind === "sign-in" && (
             <div className={styles.signIn}>
               <small>{visual.label}</small>
@@ -142,7 +153,7 @@ function LoyaltyVisual({ visual, animate }) {
 
 export default function JourneyVisual({ chapter, index, animate = false, wide = false }) {
   const visual = chapter.steps[index].visual
-  if (chapter.id === "native-app") return <PhoneVisual visual={visual} />
+  if (chapter.id === "native-app" || visual.kind === "welcome") return <PhoneVisual visual={visual} />
   if (chapter.id === "goals") return <AgentVisual chapter={chapter} index={index} wide={wide} />
   return <LoyaltyVisual visual={visual} animate={animate} />
 }
