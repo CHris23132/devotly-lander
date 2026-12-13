@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { Text, View } from "react-native-web"
+import { View } from "react-native-web"
 import Image from "next/image"
 import { AgentScene, RewardsScene } from "./OfferScenes"
 import styles from "./Hero.module.css"
@@ -60,11 +60,14 @@ function PhoneScene({ step }) {
               <Image className={styles.portrait} src={`/demo-iphone/portraits/${alert.portrait}.jpg`}
                 width={40} height={40} alt="" />
               <div className={styles.notification}>
-                <span className={styles.notificationIcon} aria-hidden="true">CP</span>
-                <View style={{ flex: 1 }}>
-                  <Text style={{ color: "#102a57", fontSize: 12, lineHeight: 14, fontWeight: "700" }}>{alert.title}</Text>
-                  <Text style={{ color: "#364f75", fontSize: 10, lineHeight: 12, marginTop: 2 }}>{alert.message}</Text>
-                </View>
+                <span className={styles.notificationIcon} aria-hidden="true">
+                  <span>Cherry</span>
+                  <span>Pop</span>
+                </span>
+                <div className={styles.notificationCopy}>
+                  <strong className={styles.notificationTitle}>{alert.title}</strong>
+                  <p className={styles.notificationBody}>{alert.message}</p>
+                </div>
                 <span className={styles.thumbnail} aria-hidden="true" style={{
                   backgroundImage: `url(/demo-iphone/${previews[0].image}.png)`,
                   backgroundPosition: alert.position,
@@ -85,7 +88,7 @@ const scenes = [
     headline: "A mobile app of your own for", accent: "Shopify Stores", duration: 7000, steps: [2300, 4600] },
   { label: "AI Agent Workforce", feature: "AI Agent Workforce", description: "Conversion Agent, Retention Agent, AOV/LTV Agent",
     headline: "Bring shoppers back with your own", accent: "AI Agents", duration: 7000, steps: [1000, 2800, 3900, 6100] },
-  { label: "Rewards", feature: "Rewards Programs", description: "Points, VIP Tiers, Referrals, Reviews",
+  { label: "Rewards", feature: "Rewards Programs", description: "Points, VIP Tiers, Referrals, Welcome Offers, Reviews",
     headline: "Give customers a reason to", accent: "Keep Coming Back", duration: 6000, steps: [] },
 ]
 
