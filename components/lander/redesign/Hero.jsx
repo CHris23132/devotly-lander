@@ -91,14 +91,12 @@ const scenes = [
 
 export default function RedesignHero() {
   const [scene, setScene] = useState({ index: 0, step: 0, run: 0 })
-  const [playing, setPlaying] = useState(true)
   const [reduceMotion, setReduceMotion] = useState(false)
-  const [hovered, setHovered] = useState(false)
   const [visible, setVisible] = useState(false)
   const visual = useRef(null)
   const clock = useRef({ run: 0, elapsed: 0 })
   const lastFrames = useRef([{ run: 0, step: 0 }, { run: 0, step: 0 }, { run: 0, step: 0 }])
-  const running = playing && !reduceMotion && !hovered && visible
+  const running = !reduceMotion && visible
 
   function switchScene(index) {
     const run = clock.current.run + 1
@@ -176,10 +174,7 @@ export default function RedesignHero() {
           </div>
         </View>
 
-        <figure className={styles.demo} ref={visual} data-paused={!running}
-          onPointerEnter={(event) => { if (event.pointerType === "mouse") setHovered(true) }}
-          onPointerLeave={() => setHovered(false)}>
-
+        <figure className={styles.demo} ref={visual} data-paused={!running}>
           <div className={styles.sceneSlot} id="devotly-hero-preview">
             {scenes.map(({ label }, index) => {
               const frame = scene.index === index ? scene : lastFrames.current[index]
@@ -191,22 +186,6 @@ export default function RedesignHero() {
               </div>
             })}
           </div>
-          {!reduceMotion && (
-            <figcaption className={styles.controls}>
-              <div className={styles.sceneDots} role="group" aria-label="Hero previews">
-                {scenes.map(({ label }, index) => (
-                  <button type="button" key={label} aria-label={label} aria-pressed={scene.index === index}
-                    aria-controls="devotly-hero-preview" onClick={() => {
-                      if (index !== scene.index) switchScene(index)
-                    }} />
-                ))}
-              </div>
-              <button type="button" className={styles.playback} onClick={() => setPlaying(!playing)}
-                aria-label={playing ? "Pause hero rotation" : "Play hero rotation"}>
-                <span aria-hidden="true">{playing ? "Ⅱ" : "▶"}</span>
-              </button>
-            </figcaption>
-          )}
         </figure>
       </div>
     </section>
