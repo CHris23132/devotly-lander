@@ -167,8 +167,8 @@ function Chapter({ chapter, isFirst, hasNext }) {
                     <div className={styles.stepCopy}>
                       <span className={styles.stepNumber} aria-hidden="true">{format(index + 1)}</span>
                       <h3>{title}</h3>
-                      <p>{body}</p>
                       {metric && <p className={styles.metric}>{metric}</p>}
+                      <p>{body}</p>
                     </div>
                     {chapter.id === "goals" && index < total - 1 && (
                       <span className={styles.agentStepArrow} aria-hidden="true">→</span>

@@ -93,7 +93,7 @@ const rotateHeadlines = process.env.NEXT_PUBLIC_ROTATING_HERO_HEADLINES === "tru
 const scenes = [
   { label: "Mobile app", feature: "Mobile App Built For You", description: "Your own iOS & Android app for your shoppers",
     headline: "A mobile app of your own for", accent: "Shopify Stores", duration: 7000, steps: [2300, 4600] },
-  { label: "AI Agent Workforce", feature: "AI Agent Workforce", description: "Conversion Agent, Retention Agent, AOV/LTV Agent",
+  { label: "AI Agent Workforce", feature: "AI Agent Workforce", description: "Conversion Agent, Retention Agent, Order Value Agent",
     headline: "Bring shoppers back with your own", accent: "AI Agents", duration: 7000, steps: [1000, 2800, 3900, 6100] },
   { label: "Rewards", feature: "Rewards Programs", description: "Points, VIP Tiers, Referrals, Welcome Offers, Reviews",
     headline: "Give customers a reason to", accent: "Keep Coming Back", duration: 6000, steps: [] },

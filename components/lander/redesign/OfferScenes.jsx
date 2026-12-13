@@ -7,7 +7,7 @@ import styles from "./OfferScenes.module.css"
 // Demo copy and customer segments.
 const workforce = {
   title: "AI Agent Workforce",
-  agents: ["Conversion Agent", "Retention Agent", "AOV/LTV Agent"],
+  agents: ["Conversion Agent", "Retention Agent", "Order Value Agent"],
   statuses: [
     "Analyzing your customers…",
     "Segmenting by behavior…",
@@ -20,7 +20,7 @@ const workforce = {
       portraits: ["women-12", "men-23", "women-44", "men-36"], initials: ["AL", "TM", "NK", "RS"] },
     { label: "Cart abandoners", count: 86, channel: "SMS", icon: "💬", message: "Your cart’s waiting. Finish checkout and earn 250 bonus points.",
       portraits: ["women-25", "men-41", "women-56", "men-60"], initials: ["JB", "DL", "SK", "MP"] },
-    { label: "VIPs", count: 214, channel: "Push", icon: "🔔", message: "Early access: new vintage just dropped",
+    { label: "Active Shoppers", count: 214, channel: "Push", icon: "🔔", message: "Early access: new vintage just dropped",
       portraits: ["women-63", "men-71", "women-79", "men-85"], initials: ["AZ", "CB", "EL", "KT"] },
   ],
 }

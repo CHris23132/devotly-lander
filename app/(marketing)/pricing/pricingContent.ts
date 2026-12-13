@@ -16,7 +16,7 @@ export const pricingProducts = {
   },
 } as const satisfies Record<string, ProductAccess>
 
-export const agents = ["Retention Agent", "Conversion Agent", "AOV/LTV Agent"] as const
+export const agents = ["Retention Agent", "Conversion Agent", "Order Value Agent"] as const
 export type Agent = (typeof agents)[number]
 
 type WorkforceAccess =
