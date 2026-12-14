@@ -179,8 +179,8 @@ export default function RedesignHero() {
             ))}
           </ul>
           <div className={styles.actions}>
-            <a className={styles.primary} href="#get-started">Get started <span aria-hidden="true">↗</span></a>
-            <a className={styles.secondary} href="#how-it-works">See how it works</a>
+            <a className={styles.primary} href="#get-started">Book call <span aria-hidden="true">↗</span></a>
+            <a className={styles.secondary} href="#how-it-works">Free design call</a>
           </div>
         </View>
 

@@ -96,7 +96,7 @@ export default function RedesignNav() {
               onClick={closeMenus}>{label}</Link>
           ))}
           <Link href="/how-it-works#getting-started" className={styles.primary} onClick={closeMenus}>
-            Get started <span aria-hidden="true">↗</span>
+            Book call <span aria-hidden="true">↗</span>
           </Link>
         </nav>
       </div>
