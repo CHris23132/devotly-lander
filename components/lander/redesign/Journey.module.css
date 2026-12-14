@@ -1070,10 +1070,8 @@
 }
 
 .pushCopy { min-width: 0; }
-.pushMeta {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
+.pushAppName {
+  display: block;
   margin-bottom: 2px;
   color: #6b7c96;
   font-size: 9px;
@@ -1102,10 +1100,21 @@
   overflow: hidden;
 }
 
+.pushAside {
+  display: grid;
+  justify-items: end;
+  align-content: start;
+  gap: 4px;
+  color: #6b7c96;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
 .pushThumb {
   width: 38px;
   height: 38px;
-  margin-top: 14px;
   border-radius: 7px;
   object-fit: cover;
   box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 8%);

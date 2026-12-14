@@ -205,14 +205,14 @@ function PushNotifications({ visual }) {
         <li key={note.title} style={{ "--order": index }}>
           <CpIcon />
           <div className={styles.pushCopy}>
-            <div className={styles.pushMeta}>
-              <span>{visual.appName}</span>
-              <span>NOW</span>
-            </div>
+            <span className={styles.pushAppName}>{visual.appName}</span>
             <strong>{note.title}</strong>
             <p>{note.body}</p>
           </div>
-          <Image className={styles.pushThumb} src={note.image} alt="" width={44} height={44} />
+          <div className={styles.pushAside}>
+            <span>NOW</span>
+            <Image className={styles.pushThumb} src={note.image} alt="" width={44} height={44} />
+          </div>
         </li>
       ))}
     </ul>
