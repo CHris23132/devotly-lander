@@ -79,7 +79,7 @@ export default function JourneyEnd() {
       <section className={styles.finalCall} aria-labelledby="journey-final-title" ref={banner}>
         <div className={styles.finalDecor} aria-hidden="true">
           <Image src="/demo-iphone/portraits/36439572.jpg" alt="" width={88} height={88} />
-          <span>{chapters[0].steps[2].visual.title}</span>
+          <span>{chapters[0].steps[2].visual.notifications[1].title}</span>
           <Image src="/demo-iphone/portraits/1239291.jpg" alt="" width={76} height={76} />
           <span>{chapters[2].steps[2].visual.give} · {chapters[2].steps[2].visual.get}</span>
         </div>

@@ -1,4 +1,5 @@
 const storefront = "62d7d19802d197baa82ae41afe6f6dd94d0b9312fbfb22744d19fd9e7848c14a"
+const offers = "575947212233c1090be6db1c7e235a8ff7816bdebd3854b7389785d65c5cf6f2"
 const rewards = "79067edaf429497671b8a64ba5b0f69b48d6a9e58ce040c962e11ab6c48b86b5"
 
 export const outcomes = [
@@ -10,32 +11,125 @@ export const outcomes = [
   "More customer referrals",
 ]
 
+export const appIntroStats = {
+  title: "Why brands add an app",
+  stats: [
+    { value: "2×", label: "conversion" },
+    { value: "+10.2%", label: "AOV" },
+    { value: "+45%", label: "LTV" },
+  ],
+}
+
 export const chapters = [
   {
     id: "native-app",
     label: "01 — Mobile App",
     title: "A mobile app of your own,",
-    accent: "built for you.",
+    accent: "built and maintained for you.",
+    intro: "No new builder to learn, no developers to hire.",
+    platforms: true,
+    introVisual: {
+      kind: "splash",
+      chip: "Catalog and prices synced from Shopify",
+      brand: "Cherry Pop Vintage",
+      alt: "Cherry Pop Vintage app splash screen",
+    },
     steps: [
       {
         title: "Your store becomes your app.",
-        body: "Your catalog, brand, and checkout, synced from Shopify into a native iOS & Android app. No builder to learn, no developer to hire — we build it for you.",
-        visual: { kind: "store", screen: storefront, alt: "Cherry Pop Vintage storefront", chip: "Synced from Shopify" },
+        body: "Your catalog and prices sync from Shopify, and customers checkout directly in your app.",
+        visual: {
+          kind: "store",
+          screen: storefront,
+          alt: "Cherry Pop Vintage storefront",
+          chips: ["New drop live in app", "Customers checkout directly in your app"],
+        },
       },
       {
         title: "Shoppers sign in with their Shopify account.",
         body: "The same account and the same points balance as your storefront. No new password, no second loyalty account to keep in sync.",
-        visual: { kind: "sign-in", screen: storefront, alt: "Cherry Pop Vintage storefront", label: "Cherry Pop Vintage", title: "Sign in to your account", action: "Continue with Shopify", chip: "250 points — same balance everywhere" },
+        visual: {
+          kind: "sign-in",
+          screen: storefront,
+          alt: "Cherry Pop Vintage storefront",
+          label: "Cherry Pop Vintage",
+          title: "Sign in to your account",
+          action: "Continue with Shopify",
+          chip: "Welcome back — 250 points and offers waiting for you",
+        },
       },
       {
-        title: "Push and rewards on the home screen.",
-        body: "An owned channel beyond email and SMS. Offers and points sit on the home screen, one tap from checkout.",
-        visual: { kind: "push", screen: rewards, alt: "Cherry Pop Vintage rewards balance", label: "Cherry Pop Vintage", title: "Your $30 offer is waiting", detail: "Spend $150 and save $30 on your next order." },
+        title: "Bring shoppers back with push and app-only offers.",
+        body: "An owned channel beyond email and SMS. Send push for new drops and offers shoppers can only get in your app — one tap from checkout.",
+        visual: {
+          kind: "push",
+          screen: offers,
+          alt: "Cherry Pop Vintage offers and rewards screen",
+          appName: "CHERRY POP VINTAGE",
+          notifications: [
+            {
+              title: "App-only drop just landed",
+              body: "Early access ends tonight. Shop it before it opens to everyone.",
+              image: "/demo-iphone/push/drop-tee.png",
+            },
+            {
+              title: "Your $30 offer is waiting",
+              body: "Spend $150 and save $30 on your next order.",
+              image: "/demo-iphone/push/offer-tee.png",
+            },
+            {
+              title: "Back in stock: Vintage Tour Tee",
+              body: "Your size is available again — tap to grab it.",
+              image: "/demo-iphone/push/restock-tee.png",
+            },
+          ],
+        },
       },
       {
-        title: "Live on the App Store, under your name.",
-        body: "Your brand, your listing, your customers. We handle the build and submission; you approve before anything goes live.",
-        visual: { kind: "listing", screen: storefront, alt: "Cherry Pop Vintage storefront", label: "App Store preview", title: "Cherry Pop Vintage", action: "Get", ratingLabel: "Illustrative star rating" },
+        eyebrow: "04 — LIVE UNDER YOUR NAME",
+        title: "Live on the App Store and Google Play, under your name.",
+        body: "Your brand, your listing, your customers. We handle the build, submission, and updates; you approve before anything goes live.",
+        cta: {
+          label: "Start 30-day trial",
+          href: "/how-it-works#getting-started",
+          note: "App set up during trial · Live in first paid month · Cancel anytime",
+        },
+        visual: {
+          kind: "stores",
+          badge: "Built, submitted & maintained for you",
+          appName: "Cherry Pop Vintage",
+          subtitle: "Vintage drops, offers & rewards",
+          developer: "Cherry Pop Vintage",
+          screenshots: [
+            { src: `/demo-iphone/${storefront}.png`, alt: "Shop grid with vintage clothing" },
+            { src: `/demo-iphone/${offers}.png`, alt: "Offers screen" },
+            { src: `/demo-iphone/${rewards}.png`, alt: "Rewards screen" },
+          ],
+          ios: {
+            rating: "4.9",
+            ratingsCount: "2.3K Ratings",
+            age: "4+",
+            category: "Shopping",
+            language: "EN",
+            review: {
+              title: "Love the app-only drops",
+              body: "Checkout takes seconds and my points are always there.",
+              author: "Maya",
+              date: "Dec 2",
+            },
+          },
+          android: {
+            rating: "4.8",
+            reviewsCount: "1.9K reviews",
+            downloads: "10K+",
+            contentRating: "Rated 3+",
+            review: {
+              author: "Jordan",
+              body: "My points and offers are right there when I open it.",
+              date: "Nov 28",
+            },
+          },
+        },
       },
     ],
   },

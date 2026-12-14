@@ -1,10 +1,11 @@
 "use client"
 
 import { Fragment, useEffect, useRef, useState } from "react"
-import JourneyVisual from "./JourneyVisuals"
+import JourneyVisual, { PlatformMarks } from "./JourneyVisuals"
 import { registerJourneyScene, scheduleJourneyFrame } from "./journeyScroll"
-import { chapters, outcomes } from "./journeyContent"
+import { appIntroStats, chapters } from "./journeyContent"
 import JourneyEnd from "./JourneyEnd"
+import heroStyles from "./Hero.module.css"
 import styles from "./Journey.module.css"
 
 const clamp = (value) => Math.max(0, Math.min(1, value))
@@ -22,6 +23,7 @@ function ChapterHeading({ chapter }) {
       <p className={styles.eyebrow}>{chapter.label}</p>
       <h2 id={`${chapter.id}-title`}>{chapter.title} <em>{chapter.accent}</em></h2>
       {chapter.intro && <p className={styles.chapterIntro}>{chapter.intro}</p>}
+      {chapter.platforms && <PlatformMarks />}
     </header>
   )
 }
@@ -162,13 +164,19 @@ function Chapter({ chapter, isFirst, hasNext }) {
                 </div>
               </div>
               <ol className={styles.steps}>
-                {chapter.steps.map(({ title, body, metric }, index) => (
-                  <li key={title} data-journey-step={index} data-active={index === active} aria-current={motion && index === active ? "step" : undefined} aria-hidden={motion && (wideAgent ? index > active : index !== active) ? true : undefined}>
+                {chapter.steps.map(({ title, body, metric, eyebrow, cta }, index) => (
+                  <li key={title} data-journey-step={index} data-active={index === active} data-kind={chapter.steps[index].visual?.kind} aria-current={motion && index === active ? "step" : undefined} aria-hidden={motion && (wideAgent ? index > active : index !== active) ? true : undefined}>
                     <div className={styles.stepCopy}>
-                      <span className={styles.stepNumber} aria-hidden="true">{format(index + 1)}</span>
+                      {eyebrow ? <p className={styles.stepEyebrow}>{eyebrow}</p> : <span className={styles.stepNumber} aria-hidden="true">{format(index + 1)}</span>}
                       <h3>{title}</h3>
                       {metric && <p className={styles.metric}>{metric}</p>}
                       <p>{body}</p>
+                      {cta && (
+                        <div className={styles.stepCta}>
+                          <a className={heroStyles.primary} href={cta.href}>{cta.label} <span aria-hidden="true">↗</span></a>
+                          <p className={styles.stepCtaNote}>{cta.note}</p>
+                        </div>
+                      )}
                     </div>
                     {chapter.id === "goals" && index < total - 1 && (
                       <span className={styles.agentStepArrow} aria-hidden="true">→</span>
@@ -276,6 +284,7 @@ function ChapterHandoff({ chapter, isFirst }) {
         viewport.style.setProperty("--headline-approach", ease(clamp((progress - (isFirst ? .03 : .23)) / (isFirst ? .69 : .58))).toFixed(3))
         viewport.style.setProperty("--visual-approach", ease(clamp((progress - (isFirst ? .13 : .31)) / (isFirst ? .7 : .56))).toFixed(3))
         viewport.style.setProperty("--outcome-approach", ease(clamp((progress - .37) / .53)).toFixed(3))
+        viewport.style.setProperty("--stat-approach", ease(clamp((progress - .37) / .53)).toFixed(3))
       }
     }
 
@@ -295,17 +304,19 @@ function ChapterHandoff({ chapter, isFirst }) {
         <div className={`${styles.journeyShell} ${styles.handoffContent}`}>
           <div className={styles.handoffHeadline}><ChapterHeading chapter={chapter} /></div>
           <div className={styles.handoffVisual} aria-hidden="true">
-            <JourneyVisual chapter={chapter} index={0} />
+            <JourneyVisual chapter={chapter} index={0} intro={isFirst && Boolean(chapter.introVisual)} />
           </div>
           {isFirst && (
-            <div className={styles.outcomeBand} aria-label="What Devotly helps you achieve">
-              <div className={styles.outcomeTrack}>
-                {[false, true].map((duplicate) => (
-                  <ul key={String(duplicate)} aria-hidden={duplicate || undefined}>
-                    {outcomes.map((outcome) => <li key={outcome}>{outcome}</li>)}
-                  </ul>
+            <div className={styles.statStrip} aria-label={appIntroStats.title}>
+              <p className={styles.statStripTitle}>{appIntroStats.title}</p>
+              <ul>
+                {appIntroStats.stats.map((stat) => (
+                  <li key={stat.label}>
+                    <strong>{stat.value}</strong>
+                    <span>{stat.label}</span>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
           )}
         </div>
