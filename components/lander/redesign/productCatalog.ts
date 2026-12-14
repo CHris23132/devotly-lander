@@ -13,7 +13,7 @@ export const products = [
     name: "AI Agent Workforce",
     description: "Turn your Shopify order history into campaigns you can approve.",
     headline: "Give every campaign a clear job",
-    introduction: "Your Retention, Conversion, and AOV/LTV agents start with your Shopify order history. They propose personalized offers and follow-up within the rules you set.",
+    introduction: "Your Retention, Conversion, and Order Value agents start with your Shopify order history. They propose personalized offers and follow-up within the rules you set.",
   },
   {
     slug: "rewards-programs",
