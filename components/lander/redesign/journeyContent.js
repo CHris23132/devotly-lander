@@ -224,6 +224,6 @@ export const chapters = [
 export const finalCall = {
   title: "Your app, your AI workforce,",
   accent: "your repeat customers.",
-  primary: "Get started",
-  secondary: "See how it works",
+  primary: "Book call",
+  secondary: "Free design call",
 }

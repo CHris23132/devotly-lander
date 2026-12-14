@@ -60,7 +60,10 @@
 }
 
 .primary,
-.secondary { border-radius: 999px; }
+.secondary {
+  border-radius: 999px;
+  white-space: nowrap;
+}
 
 .primary {
   border-color: #2252ba;
