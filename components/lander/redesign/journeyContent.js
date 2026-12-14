@@ -221,18 +221,9 @@ export const chapters = [
   },
 ]
 
-export const benchmarks = {
-  claims: [
-    "~5× push click vs email",
-    "~75% higher conversion in-app vs mobile web",
-    "Up to ~15% higher AOV / ~20% less cart abandonment vs mobile web",
-  ],
-  note: "Treat as marketing/benchmark claims from the product, not guarantees for every store.",
-}
-
 export const finalCall = {
-  title: "Your app, your agents,",
-  accent: "your regulars.",
+  title: "Your app, your AI workforce,",
+  accent: "your repeat customers.",
   primary: "Get started",
   secondary: "See how it works",
 }
