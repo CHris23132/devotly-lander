@@ -1553,12 +1553,32 @@
   padding-block: 4px 8px;
 }
 
-@container (max-width: 220px) {
+@container (max-width: 240px) {
   .storeStats {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .storeStats > div:last-child { display: none; }
+  .storeStats > div:nth-child(4) { display: none; }
+
+  .storeHeader strong, .playHeader strong {
+    font-size: clamp(11px, 5.8cqi, 14px);
+  }
+
+  .storeHeader p, .playHeader p,
+  .storeHeader .storeCopy > small, .playHeader .storeCopy > small {
+    font-size: clamp(8px, 3.8cqi, 10px);
+  }
+
+  .storeStats strong, .playStats strong {
+    font-size: clamp(9px, 4.4cqi, 11px);
+  }
+
+  .storeStats span, .playStats span {
+    font-size: clamp(6px, 2.8cqi, 8px);
+  }
+
+  .shotCard { flex: 0 0 34%; }
+  .reviewCard, .playReview, .storeFooterRows { display: none; }
 }
 
 @media (max-width: 760px) {
@@ -1575,12 +1595,16 @@
     padding-bottom: 38px;
   }
   .chapter[id="native-app"] .steps > li[data-kind="stores"] .inlineVisual {
-    height: clamp(340px, 78vw, 420px);
+    height: clamp(360px, 82vw, 440px);
   }
   .listingPhone,
   .chapter[id="native-app"] .listingPhone,
   .chapter[id="native-app"] .storesVisual .listingPhone {
-    width: min(49%, 188px);
+    width: min(49.5%, 196px);
+  }
+  .storeStats > div, .playStats > div {
+    padding: 0 3px;
+    overflow: hidden;
   }
   .storesBadge { font-size: 10px; padding: 7px 10px; white-space: normal; text-align: center; }
   .platformMarks { margin-top: 14px; }
