@@ -21,7 +21,10 @@ function ChapterHeading({ chapter }) {
   return (
     <header className={styles.chapterHeader}>
       <p className={styles.eyebrow}>{chapter.label}</p>
-      <h2 id={`${chapter.id}-title`}>{chapter.title} <em>{chapter.accent}</em></h2>
+      <h2 id={`${chapter.id}-title`}>
+        {chapter.title}
+        {chapter.accent ? <> <em>{chapter.accent}</em></> : null}
+      </h2>
       {chapter.intro && <p className={styles.chapterIntro}>{chapter.intro}</p>}
       {chapter.platforms && <PlatformMarks />}
     </header>
@@ -304,7 +307,7 @@ function ChapterHandoff({ chapter, isFirst }) {
         <div className={`${styles.journeyShell} ${styles.handoffContent}`}>
           <div className={styles.handoffHeadline}><ChapterHeading chapter={chapter} /></div>
           <div className={styles.handoffVisual} aria-hidden="true">
-            <JourneyVisual chapter={chapter} index={0} intro={isFirst && Boolean(chapter.introVisual)} />
+            <JourneyVisual chapter={chapter} index={0} intro={Boolean(chapter.introVisual)} />
           </div>
           {isFirst && (
             <div className={styles.statStrip} aria-label={appIntroStats.title}>

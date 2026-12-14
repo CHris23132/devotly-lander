@@ -388,6 +388,120 @@ function LoyaltyVisual({ visual, animate }) {
   )
 }
 
+function RewardsPanel({ visual }) {
+  const shell = useRef(null)
+  const scaler = useRef(null)
+  const panel = useRef(null)
+  const format = (value) => value.toLocaleString("en-US")
+
+  useEffect(() => {
+    const shellElement = shell.current
+    const scalerElement = scaler.current
+    const panelElement = panel.current
+    if (!shellElement || !scalerElement || !panelElement) return
+
+    function fit() {
+      const designWidth = panelElement.offsetWidth
+      const designHeight = panelElement.offsetHeight
+      if (!designWidth || !designHeight) return
+      const scale = Math.min(1, shellElement.clientWidth / designWidth, shellElement.clientHeight / designHeight)
+      const safe = Number.isFinite(scale) && scale > 0 ? scale : 1
+      scalerElement.style.width = `${designWidth * safe}px`
+      scalerElement.style.height = `${designHeight * safe}px`
+      panelElement.style.setProperty("--rp-scale", safe.toFixed(4))
+    }
+
+    const observer = new ResizeObserver(fit)
+    observer.observe(shellElement)
+    observer.observe(panelElement)
+    fit()
+    if (document.fonts?.ready) document.fonts.ready.then(fit).catch(() => {})
+    return () => observer.disconnect()
+  }, [])
+
+  return (
+    <div className={styles.rewardsPanelShell} ref={shell}>
+      <div className={styles.rewardsPanelScaler} ref={scaler}>
+        <article className={styles.rewardsPanel} ref={panel}>
+          <header className={styles.rewardsPanelHead}>
+            <p>{visual.brand}</p>
+            <span className={styles.rewardsPanelClose} aria-hidden="true">×</span>
+          </header>
+
+          <div className={styles.rewardsPanelProfile}>
+            <span className={styles.rewardsPanelAvatar} aria-hidden="true">{visual.member.initials}</span>
+            <div>
+              <strong>{visual.member.name}</strong>
+              <p>{visual.member.status}</p>
+            </div>
+          </div>
+
+          <div className={styles.rewardsPanelStats}>
+            <div>
+              <strong>{format(visual.balance)}</strong>
+              <span>Balance</span>
+            </div>
+            <div>
+              <strong>{format(visual.lifetime)}</strong>
+              <span>Lifetime</span>
+            </div>
+          </div>
+
+          <div className={styles.rewardsPanelUnlock}>
+            <div className={styles.rewardsPanelUnlockTop}>
+              <div>
+                <small>Next unlock</small>
+                <strong>{visual.nextUnlock.label}</strong>
+                <p>{visual.nextUnlock.remaining}</p>
+              </div>
+              <span>{visual.nextUnlock.unlocked}</span>
+            </div>
+            <div className={styles.rewardsPanelProgress} aria-hidden="true">
+              <span style={{ width: `${visual.nextUnlock.progress * 100}%` }} />
+            </div>
+          </div>
+
+          <div className={styles.rewardsPanelLists}>
+            <section>
+              <h3>Ways to earn</h3>
+              <ul>
+                {visual.waysToEarn.map((item) => (
+                  <li key={item.title}>
+                    <strong>{item.title}</strong>
+                    <p>{item.detail}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section>
+              <h3>Rewards</h3>
+              <ul>
+                {visual.rewards.map((item) => (
+                  <li key={item.title}>
+                    <div>
+                      <strong>{item.title}</strong>
+                      <p data-unlocked={item.unlocked || undefined}>{item.status}</p>
+                    </div>
+                    <span>{item.cost}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+
+          <div className={styles.rewardsPanelRedeem}>
+            <div>
+              <strong>Custom redeem</strong>
+              <p>{visual.redeem.rate}</p>
+            </div>
+            <span>{visual.redeem.action}</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  )
+}
+
 export function PlatformMarks() {
   return (
     <div className={styles.platformMarks} aria-label="Available on iOS and Android">
@@ -409,6 +523,7 @@ export function PlatformMarks() {
 
 export default function JourneyVisual({ chapter, index, animate = false, wide = false, intro = false }) {
   const visual = intro && chapter.introVisual ? chapter.introVisual : chapter.steps[index].visual
+  if (visual.kind === "rewards-panel") return <RewardsPanel visual={visual} />
   if (chapter.id === "native-app" || visual.kind === "welcome") return <PhoneVisual visual={visual} />
   if (chapter.id === "goals") return <AgentVisual chapter={chapter} index={index} wide={wide} />
   return <LoyaltyVisual visual={visual} animate={animate} />

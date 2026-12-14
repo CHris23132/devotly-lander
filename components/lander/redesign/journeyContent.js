@@ -163,33 +163,52 @@ export const chapters = [
   },
   {
     id: "rewards",
-    label: "03 — Rewards",
-    title: "Rewards that fuel the agents",
-    accent: "— not set-and-forget.",
+    label: "03 — Rewards Program",
+    title: "Give shoppers a reason to come back.",
+    intro: "Points, VIP tiers, referrals, reviews, and a welcome offer — set up for you by our agent.",
+    introVisual: {
+      kind: "rewards-panel",
+      brand: "Cherry Pop Vintage — Rewards",
+      member: { initials: "JS", name: "John Smith", status: "Silver member · 5 pts per $1 spent" },
+      balance: 1250,
+      lifetime: 2400,
+      nextUnlock: { label: "$18 Off", remaining: "You're 750 points away", unlocked: "$10 unlocked", progress: 0.625 },
+      waysToEarn: [
+        { title: "Shop & earn", detail: "5 pts per $1 spent" },
+        { title: "Refer a friend", detail: "Give 15% · Get 15%" },
+        { title: "Leave a review", detail: "Earn toward $15 off" },
+      ],
+      rewards: [
+        { title: "$10 Off", cost: "1,000 pts", status: "Unlocked", unlocked: true },
+        { title: "$18 Off", cost: "2,000 pts", status: "750 pts to go" },
+        { title: "$26 Off", cost: "3,500 pts", status: "2,250 pts to go" },
+      ],
+      redeem: { rate: "100 pts = $1 · you have 1,250 pts", action: "Get $10 coupon" },
+    },
     steps: [
       {
         title: "Points on every order.",
-        body: "Shoppers earn on every purchase and see their balance in the app, on your storefront, and in every message the agents send.",
+        body: "Shoppers earn on every purchase and redeem for rewards. Their balance follows them across your store and mobile app.",
         visual: { kind: "points", label: "Points balance", balance: 1240 },
       },
       {
         title: "VIP tiers regulars can feel.",
-        body: "Tiers that reward your best customers with better offers and early access — and give the agents a reason to treat them differently.",
+        body: "Your best customers unlock better offers and early access.",
         visual: { kind: "tiers", label: "VIP tier progress", tiers: ["Member", "Silver", "Gold"], detail: "Early access is getting closer." },
       },
       {
         title: "Referrals that pay both sides.",
-        body: "Every member gets a referral link. Their friend gets an offer applied in-session; they get rewarded when the order lands.",
+        body: "Members share their link, friends get an offer, and members get rewarded after their friend’s first order.",
         visual: { kind: "referrals", label: "Refer a friend", give: "Give 15%", get: "Get 15%" },
       },
       {
-        title: "Reviews from verified buyers.",
-        body: "Reward reviews from real purchasers, approve them first, and show them on product pages and in the app.",
+        title: "Reviews — collect, moderate, and display.",
+        body: "Collect product reviews, reward shoppers for leaving one, and approve each review before it appears on your online store and in your app.",
         visual: { kind: "reviews", label: "Verified purchase", ratingLabel: "Example five-star review", detail: "Love the jacket. Exactly as pictured.", photo: storefront },
       },
       {
         title: "Welcome offer popup",
-        body: "Give first-time shoppers a reason to buy with a welcome offer. Capture their email or phone number with consent so you can follow up with offers and reminders.",
+        body: "A welcome popup with interactive formats that gives visitors an incentive to place their first order.",
         visual: {
           kind: "welcome",
           screen: storefront,
