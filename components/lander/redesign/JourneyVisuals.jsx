@@ -62,7 +62,7 @@ function ScreenshotStrip({ screenshots }) {
 function AppStoreListing({ visual }) {
   const { ios, appName, subtitle, developer, screenshots } = visual
   return (
-    <DeviceFrame variant="ios" tilt={-7} className={styles.listingPhone}>
+    <DeviceFrame variant="ios" tilt={-4} className={styles.listingPhone}>
       <div className={styles.storeListing} data-store="ios">
         <StatusBar />
         <div className={styles.storeNav} aria-hidden="true">
@@ -73,19 +73,20 @@ function AppStoreListing({ visual }) {
         </div>
         <div className={styles.storeHeader}>
           <CpIcon className={styles.storeAppIcon} />
-          <div>
+          <div className={styles.storeCopy}>
             <strong>{appName}</strong>
             <p>{subtitle}</p>
             <small>{developer}</small>
-          </div>
-          <div className={styles.storeGet}>
-            <span>GET</span>
-            <small>In-App Purchases</small>
+            <div className={styles.storeGet}>
+              <span>GET</span>
+              <small>In-App Purchases</small>
+            </div>
           </div>
         </div>
         <div className={styles.storeStats}>
           <div>
-            <strong>{ios.rating} ★</strong>
+            <strong>{ios.rating}</strong>
+            <em aria-hidden="true">★★★★★</em>
             <span>{ios.ratingsCount}</span>
           </div>
           <div>
@@ -131,7 +132,7 @@ function AppStoreListing({ visual }) {
 function PlayStoreListing({ visual }) {
   const { android, appName, developer, screenshots } = visual
   return (
-    <DeviceFrame variant="android" tilt={7} className={styles.listingPhone}>
+    <DeviceFrame variant="android" tilt={4} className={styles.listingPhone}>
       <div className={styles.storeListing} data-store="android">
         <StatusBar variant="android" />
         <div className={styles.playNav} aria-hidden="true">
@@ -143,7 +144,7 @@ function PlayStoreListing({ visual }) {
         </div>
         <div className={styles.playHeader}>
           <CpIcon className={styles.storeAppIcon} />
-          <div>
+          <div className={styles.storeCopy}>
             <strong>{appName}</strong>
             <small>{developer}</small>
             <p>Contains ads · In-app purchases</p>
