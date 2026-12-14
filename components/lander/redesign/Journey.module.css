@@ -5,13 +5,13 @@
     linear-gradient(120deg, #ecf5ff, #d1e5fa 58%, #f8fcff);
 }
 
-.chapter, .benchmarks, .finalCall,
+.chapter, .finalCall,
 .texturedPage:global(.lander-page) > footer {
   position: relative;
   isolation: isolate;
 }
 
-.chapter::before, .benchmarks::before, .finalCall::before,
+.chapter::before, .finalCall::before,
 .texturedPage:global(.lander-page) > footer::before {
   content: "";
   position: absolute;
@@ -880,9 +880,6 @@
   .rewardsPanel { width: 360px; }
 }
 
-.benchmarks { background: var(--silver-blue); padding-block: 24px; color: #193b6d; border-block: 1px solid #d0e2f5; }
-.benchmarks ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; font-size: 14px; font-weight: 700; }
-.benchmarks p { margin-top: 12px; color: var(--journey-muted); font-size: 12px; }
 .finalCall {
   text-align: center;
   padding: clamp(65px, 9vw, 116px) 24px;
@@ -901,7 +898,6 @@
   .stepCopy { padding-block: 2px 8px; }
   .stepCopy h3 { font-size: 25px; }
   .stepCopy > p:not(.metric) { font-size: 15px; margin-top: 8px; }
-  .benchmarks ul { grid-template-columns: 1fr; }
   .chapterHeader .chapterIntro { font-size: 15px; }
   .chapterGrid .layer { padding: 9px; }
   .agentPanel .visualIcon { width: 23px; height: 23px; border-radius: 6px; font-size: 12px; }
@@ -1049,17 +1045,6 @@
 .stackCard:nth-child(4) .stackContent { background: linear-gradient(135deg, #f9fbff, #dae4fc); }
 .stackCard .stepCopy { opacity: 1; transform: none; }
 .stackVisual { display: grid; place-items: center; }
-
-.benchmarkPrefix { color: var(--journey-muted); font-size: 11px; display: block; }
-.benchmarkValue {
-  display: flex;
-  font: 600 clamp(30px, 4.8vw, 60px)/1.1 Manrope, var(--font-sans);
-  letter-spacing: -.055em;
-  font-variant-numeric: tabular-nums;
-  color: var(--blue);
-  white-space: pre;
-  margin-bottom: 6px;
-}
 
 .finalCall {
   isolation: isolate;
