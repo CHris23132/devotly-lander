@@ -95,7 +95,7 @@ export default function RedesignNav() {
             <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}
               onClick={closeMenus}>{label}</Link>
           ))}
-          <Link href="/how-it-works#getting-started" className={styles.primary} onClick={closeMenus}>
+          <Link href="/book-a-call" className={styles.primary} onClick={closeMenus}>
             Book call <span aria-hidden="true">↗</span>
           </Link>
         </nav>

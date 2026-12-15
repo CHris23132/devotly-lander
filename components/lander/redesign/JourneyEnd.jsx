@@ -30,8 +30,8 @@ export default function JourneyEnd() {
       </div>
       <h2 id="journey-final-title">{finalCall.title} <em>{finalCall.accent}</em></h2>
       <div className={styles.finalActions}>
-        <a className={heroStyles.primary} href="#get-started">{finalCall.primary} <span aria-hidden="true">↗</span></a>
-        <a className={heroStyles.secondary} href="#how-it-works">{finalCall.secondary}</a>
+        <a className={heroStyles.primary} href="/book-a-call">{finalCall.primary} <span aria-hidden="true">↗</span></a>
+        <a className={heroStyles.secondary} href="/book-a-call?type=design">{finalCall.secondary}</a>
       </div>
     </section>
   )
