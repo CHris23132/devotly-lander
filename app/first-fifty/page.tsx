@@ -4,7 +4,7 @@ import FirstFiftySpin from "./FirstFiftySpin"
 export const metadata: Metadata = {
   title: "First Fifty",
   description:
-    "Spin for a free Devotly mobile app for your Shopify store — 3 to 6 months, for the first fifty brands.",
+    "Spin for a free Devotly mobile app for your Shopify store — 3 to 6 months — then claim your spot with your name, store, email, and phone.",
   alternates: { canonical: "/first-fifty" },
 }
 
