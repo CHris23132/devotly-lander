@@ -39,3 +39,4 @@ pnpm-debug.log*
 *.local
 coverage
 data/first-fifty-claims.json
+.vercel

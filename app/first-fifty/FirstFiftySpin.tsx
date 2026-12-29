@@ -3,6 +3,8 @@
 import Image from "next/image"
 import Link from "next/link"
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react"
+import StorePreview from "../book-a-call/StorePreview"
+import booking from "../book-a-call/Booking.module.css"
 import styles from "./FirstFifty.module.css"
 
 const PRIZES = [
@@ -55,6 +57,7 @@ function readWheelAngle(el: HTMLElement | null) {
 
 export default function FirstFiftySpin() {
   const wheelRef = useRef<HTMLDivElement>(null)
+  const spinButton = useRef<HTMLButtonElement>(null)
   const [rotation, setRotation] = useState(0)
   const [labelAngle, setLabelAngle] = useState(0)
   const [spinning, setSpinning] = useState(false)
@@ -62,6 +65,7 @@ export default function FirstFiftySpin() {
   const [ready, setReady] = useState(false)
   const [claimed, setClaimed] = useState(0)
   const [claim, setClaim] = useState<ClaimState | null>(null)
+  const [wheelOpen, setWheelOpen] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [formError, setFormError] = useState("")
   const [form, setForm] = useState({ name: "", storeUrl: "", email: "", phone: "" })
@@ -71,20 +75,13 @@ export default function FirstFiftySpin() {
     if (saved) {
       try {
         const parsed = JSON.parse(saved) as { months?: number; index?: number }
-        if (parsed.months && [3, 4, 5, 6].includes(parsed.months) && typeof parsed.index === "number") {
-          const landed = landingRotation(parsed.index)
-          setResult(parsed.months)
+        const months = parsed.months && [3, 4, 5, 6].includes(parsed.months) ? parsed.months : Number(saved)
+        if ([3, 4, 5, 6].includes(months)) {
+          const index = typeof parsed.index === "number" ? parsed.index : SLICES.findIndex((value) => value === months)
+          const landed = landingRotation(index < 0 ? 0 : index)
+          setResult(months)
           setRotation(landed)
           setLabelAngle(landed % 360)
-        } else {
-          const months = Number(saved)
-          if ([3, 4, 5, 6].includes(months)) {
-            const index = SLICES.findIndex((value) => value === months)
-            const landed = landingRotation(index < 0 ? 0 : index)
-            setResult(months)
-            setRotation(landed)
-            setLabelAngle(landed % 360)
-          }
         }
       } catch {
         const months = Number(saved)
@@ -128,6 +125,21 @@ export default function FirstFiftySpin() {
     frame = window.requestAnimationFrame(tick)
     return () => window.cancelAnimationFrame(frame)
   }, [spinning])
+
+  useEffect(() => {
+    if (!wheelOpen) return
+    const previous = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    spinButton.current?.focus()
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape" && !spinning) setWheelOpen(false)
+    }
+    window.addEventListener("keydown", onKey)
+    return () => {
+      document.body.style.overflow = previous
+      window.removeEventListener("keydown", onKey)
+    }
+  }, [wheelOpen, spinning])
 
   const gradient = useMemo(() => {
     const colors = ["#1757e8", "#2f74ff", "#0f3fb8", "#5b8fff"]
@@ -186,64 +198,30 @@ export default function FirstFiftySpin() {
   const soldOut = claimed >= TOTAL_SPOTS && !claim
 
   return (
-    <div className={styles.canvas}>
-      <main className={styles.page}>
-        <div className={styles.grid}>
-          <section className={styles.visual} aria-label="First fifty mobile app offer">
-            <div className={styles.top}>
-              <Link className={styles.logo} href="/" aria-label="Devotly home">
-                <Image src="/logo.png" alt="Devotly" width={148} height={49} priority />
-              </Link>
-              <span className={styles.badge}>FIRST FIFTY · SHOPIFY</span>
-            </div>
-            <div className={styles.stage}>
-              <div className={styles.wheelWrap}>
-                <div className={styles.pointer} aria-hidden="true" />
-                <div
-                  ref={wheelRef}
-                  className={styles.wheel}
-                  style={{
-                    background: `conic-gradient(from -90deg, ${gradient})`,
-                    transform: `rotate(${rotation}deg)`,
-                  }}
-                  aria-hidden="true"
-                />
-                <div className={styles.labels} aria-hidden="true">
-                  {SLICES.map((months, index) => {
-                    const angle = index * SLICE_DEG + SLICE_DEG / 2 + labelAngle
-                    return (
-                      <span
-                        key={`${months}-${index}`}
-                        className={styles.sliceLabel}
-                        style={{
-                          transform: `translate(-50%, -50%) rotate(${angle}deg) translateY(calc(var(--label-radius) * -1)) rotate(${-angle}deg)`,
-                        }}
-                      >
-                        <b>{months}</b>
-                        <small>mo</small>
-                      </span>
-                    )
-                  })}
-                </div>
-                <div className={styles.hub}>SPIN</div>
-              </div>
-            </div>
-          </section>
+    <div className={booking.canvas}>
+      <main className={booking.page}>
+        <div className={booking.grid}>
+          <StorePreview badge="FIRST FIFTY · SHOPIFY" />
 
-          <section className={styles.formside} aria-labelledby="first-fifty-title">
-            <div className={styles.mobileTop}>
-              <Link className={styles.logo} href="/" aria-label="Devotly home">
+          <section className={booking.formside} aria-labelledby="first-fifty-title">
+            <div className={booking.mobileTop}>
+              <Link className={booking.logo} href="/" aria-label="Devotly home">
                 <Image src="/logo.png" alt="Devotly" width={148} height={49} priority />
               </Link>
-              <span className={styles.badge}>FIRST FIFTY</span>
+              <span className={booking.call}>FIRST FIFTY</span>
             </div>
-            <p className={styles.eyebrow}>LIMITED SHOPIFY OFFER</p>
-            <h1 id="first-fifty-title">
-              Get a mobile app built for your Shopify store, <em>free for 3–6 months.</em>
+            <div className={booking.team}>
+              <div className={booking.avatars} aria-hidden="true">
+                {[1, 2, 3, 4].map((person) => (
+                  <Image key={person} src={`/book-a-call/team-${person}.jpg`} width={41} height={41} alt="" />
+                ))}
+              </div>
+              <span>Our team will build and maintain your app.</span>
+            </div>
+            <p className={booking.eyebrow}>LIMITED SHOPIFY OFFER</p>
+            <h1 id="first-fifty-title" className={styles.title}>
+              Get a mobile app built for your store, <em>free for 3–6 months.</em>
             </h1>
-            <p className={styles.lede}>
-              The first fifty brands can spin once, then claim with their name, store link, email, and phone number.
-            </p>
 
             <div className={styles.spots} aria-live="polite">
               <div className={styles.spotsRow}>
@@ -256,16 +234,15 @@ export default function FirstFiftySpin() {
             </div>
 
             {ready && claim ? (
-              <div className={styles.result} role="status">
-                <p className={styles.resultKicker}>Spot {claim.spot}/{TOTAL_SPOTS} claimed</p>
-                <p className={styles.resultValue}>{claim.months} months free</p>
-                <p>We’ll reach out to build and maintain your Shopify mobile app for {claim.months} months at no cost.</p>
+              <div className={booking.ready} role="status">
+                <h3>Spot {claim.spot}/{TOTAL_SPOTS} claimed</h3>
+                <p>{claim.months} months free. We’ll reach out to build and maintain your Shopify mobile app.</p>
               </div>
             ) : ready && result != null ? (
-              <form className={styles.form} onSubmit={submitClaim} noValidate>
+              <form className={booking.form} onSubmit={submitClaim} noValidate>
                 <p className={styles.resultKicker}>You unlocked</p>
                 <p className={styles.resultValue}>{result} months free</p>
-                <div className={styles.row}>
+                <div className={booking.row}>
                   <div>
                     <label htmlFor="ff-name">Name</label>
                     <input id="ff-name" name="name" autoComplete="name" placeholder="Jane Doe" value={form.name}
@@ -277,7 +254,7 @@ export default function FirstFiftySpin() {
                       onChange={(event) => setForm({ ...form, storeUrl: event.target.value })} required />
                   </div>
                 </div>
-                <div className={styles.row}>
+                <div className={booking.row}>
                   <div>
                     <label htmlFor="ff-email">Email</label>
                     <input id="ff-email" name="email" type="email" autoComplete="email" placeholder="jane@brand.com" value={form.email}
@@ -289,24 +266,81 @@ export default function FirstFiftySpin() {
                       onChange={(event) => setForm({ ...form, phone: event.target.value })} required />
                   </div>
                 </div>
-                {formError && <p className={styles.fieldError}>{formError}</p>}
-                <button className={styles.cta} type="submit" disabled={submitting}>
+                {formError && <p className={booking.fieldError}>{formError}</p>}
+                <button className={booking.cta} type="submit" disabled={submitting}>
                   {submitting ? "Claiming…" : "Claim this offer"}
                 </button>
               </form>
             ) : (
-              <button className={styles.cta} type="button" onClick={spin} disabled={!ready || spinning || soldOut}>
-                {soldOut ? "All 50 spots are claimed" : spinning ? "Spinning…" : "Spin the wheel"}
+              <button className={booking.cta} type="button" onClick={() => setWheelOpen(true)} disabled={!ready || soldOut}>
+                {soldOut ? "All 50 spots are claimed" : "Spin the wheel"}
               </button>
             )}
 
-            <p className={styles.micro}>
+            <p className={booking.micro}>
               One spin per visitor. Offer for the first fifty Shopify brands.{" "}
               <Link href="/privacy">Privacy policy</Link>.
             </p>
           </section>
         </div>
       </main>
+
+      {wheelOpen && (
+        <div className={styles.overlay} role="presentation" onClick={() => { if (!spinning) setWheelOpen(false) }}>
+          <div
+            className={styles.modal}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="wheel-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button className={styles.close} type="button" onClick={() => setWheelOpen(false)} disabled={spinning} aria-label="Close wheel">
+              ×
+            </button>
+            <p className={styles.modalEyebrow}>FIRST FIFTY</p>
+            <h2 id="wheel-title">{result != null ? `You unlocked ${result} months free.` : "Spin for 3–6 months free."}</h2>
+            <div className={styles.wheelWrap}>
+              <div className={styles.pointer} aria-hidden="true" />
+              <div
+                ref={wheelRef}
+                className={styles.wheel}
+                style={{
+                  background: `conic-gradient(from -90deg, ${gradient})`,
+                  transform: `rotate(${rotation}deg)`,
+                }}
+                aria-hidden="true"
+              />
+              <div className={styles.labels} aria-hidden="true">
+                {SLICES.map((months, index) => {
+                  const angle = index * SLICE_DEG + SLICE_DEG / 2 + labelAngle
+                  return (
+                    <span
+                      key={`${months}-${index}`}
+                      className={styles.sliceLabel}
+                      style={{
+                        transform: `translate(-50%, -50%) rotate(${angle}deg) translateY(calc(var(--label-radius) * -1)) rotate(${-angle}deg)`,
+                      }}
+                    >
+                      <b>{months}</b>
+                      <small>mo</small>
+                    </span>
+                  )
+                })}
+              </div>
+              <div className={styles.hub}>SPIN</div>
+            </div>
+            {result != null ? (
+              <button className={booking.cta} type="button" onClick={() => setWheelOpen(false)}>
+                Claim this offer
+              </button>
+            ) : (
+              <button ref={spinButton} className={booking.cta} type="button" onClick={spin} disabled={spinning || soldOut}>
+                {spinning ? "Spinning…" : "Spin the wheel"}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   )
 }
