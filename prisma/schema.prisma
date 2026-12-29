@@ -433,13 +433,15 @@ model ImportJob {
 }
 
 model FirstFiftyClaim {
-  id        String   @id @default(cuid())
-  name      String
-  storeUrl  String
-  email     String   @unique
-  phone     String
-  months    Int
-  createdAt DateTime @default(now())
+  id                 String   @id @default(cuid())
+  name               String?
+  storeUrl           String?
+  email              String?  @unique
+  phone              String?
+  months             Int
+  calendlyEventUri   String?
+  calendlyInviteeUri String?  @unique
+  createdAt          DateTime @default(now())
 }
 
 model PhysicalBookRequest {

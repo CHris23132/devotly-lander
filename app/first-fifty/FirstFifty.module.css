@@ -11,6 +11,10 @@ h1.title{max-width:none}
 .spotsTrack i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#2f74ff,#124fd2)}
 .resultKicker{margin:18px 0 0;color:#1757e8;font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase}
 .resultValue{margin:4px 0 0;font-size:28px;letter-spacing:-.04em;font-weight:800}
+.calendlyBlock{margin-top:4px}
+.calendlyCopy{margin:8px 0 12px;color:#40536f;font-size:14px;line-height:1.45}
+.calendlyHost{min-width:0;margin:0 -8px}
+.calendlyHost :global(.calendly-inline-widget){min-width:320px;height:700px}
 
 .overlay{
   position:fixed;inset:0;z-index:40;

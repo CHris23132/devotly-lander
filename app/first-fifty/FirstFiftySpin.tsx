@@ -2,7 +2,7 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { FormEvent, useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import StorePreview from "../book-a-call/StorePreview"
 import booking from "../book-a-call/Booking.module.css"
 import styles from "./FirstFifty.module.css"
@@ -19,6 +19,7 @@ const SPIN_KEY = "devotly-first-fifty-spin"
 const CLAIM_KEY = "devotly-first-fifty-claim"
 const SLICE_DEG = 360 / SLICES.length
 const TOTAL_SPOTS = 50
+const CALENDLY_URL = "https://calendly.com/play3dinc/devotly"
 
 type ClaimState = {
   spot: number
@@ -66,9 +67,9 @@ export default function FirstFiftySpin() {
   const [claimed, setClaimed] = useState(0)
   const [claim, setClaim] = useState<ClaimState | null>(null)
   const [wheelOpen, setWheelOpen] = useState(false)
-  const [submitting, setSubmitting] = useState(false)
-  const [formError, setFormError] = useState("")
-  const [form, setForm] = useState({ name: "", storeUrl: "", email: "", phone: "" })
+  const [claimError, setClaimError] = useState("")
+  const calendlyHost = useRef<HTMLDivElement>(null)
+  const savingClaim = useRef(false)
 
   useEffect(() => {
     const saved = window.localStorage.getItem(SPIN_KEY)
@@ -168,32 +169,80 @@ export default function FirstFiftySpin() {
     }, reduceMotion ? 0 : 4200)
   }
 
-  async function submitClaim(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (result == null || submitting) return
-    setSubmitting(true)
-    setFormError("")
-    try {
-      const res = await fetch("/api/first-fifty", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, months: result }),
-      })
-      const data = await res.json()
-      if (!res.ok) {
-        setFormError(data?.error || "Could not claim this spot.")
-        return
-      }
-      const nextClaim = { spot: data.spot, claimed: data.claimed, months: data.months ?? result }
-      setClaim(nextClaim)
-      setClaimed(data.claimed)
-      window.localStorage.setItem(CLAIM_KEY, JSON.stringify(nextClaim))
-    } catch {
-      setFormError("Could not claim this spot. Try again.")
-    } finally {
-      setSubmitting(false)
+  useEffect(() => {
+    if (result == null || claim) return
+    const host = calendlyHost.current
+    if (!host) return
+
+    const url = `${CALENDLY_URL}?utm_source=first-fifty&utm_campaign=${result}-months`
+    host.innerHTML = ""
+    const widget = document.createElement("div")
+    widget.className = "calendly-inline-widget"
+    widget.dataset.url = url
+    widget.dataset.resize = "true"
+    widget.style.minWidth = "320px"
+    widget.style.height = "700px"
+    host.appendChild(widget)
+
+    let cancelled = false
+    function init() {
+      if (cancelled || widget.dataset.ready === "1" || widget.querySelector("iframe")) return
+      widget.dataset.ready = "1"
+      const calendly = (window as Window & { Calendly?: { initInlineWidget: (options: { url: string; parentElement: HTMLElement }) => void } }).Calendly
+      calendly?.initInlineWidget({ url, parentElement: widget })
     }
-  }
+
+    const existing = document.querySelector<HTMLScriptElement>('script[src="https://assets.calendly.com/assets/external/widget.js"]')
+    if (existing) init()
+    else {
+      const script = document.createElement("script")
+      script.src = "https://assets.calendly.com/assets/external/widget.js"
+      script.async = true
+      script.onload = init
+      document.body.appendChild(script)
+    }
+
+    return () => {
+      cancelled = true
+      host.innerHTML = ""
+    }
+  }, [result, claim])
+
+  useEffect(() => {
+    if (result == null || claim) return
+    async function onMessage(event: MessageEvent) {
+      if (event.origin !== "https://calendly.com") return
+      if (event.data?.event !== "calendly.event_scheduled") return
+      if (savingClaim.current || result == null) return
+      const calendlyEventUri = event.data?.payload?.event?.uri
+      const calendlyInviteeUri = event.data?.payload?.invitee?.uri
+      if (!calendlyEventUri || !calendlyInviteeUri) return
+      savingClaim.current = true
+      setClaimError("")
+      try {
+        const res = await fetch("/api/first-fifty", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ months: result, calendlyEventUri, calendlyInviteeUri }),
+        })
+        const data = await res.json()
+        if (!res.ok) {
+          setClaimError(data?.error || "Your call is booked, but the offer could not be saved.")
+          savingClaim.current = false
+          return
+        }
+        const nextClaim = { spot: data.spot, claimed: data.claimed, months: data.months ?? result }
+        setClaim(nextClaim)
+        setClaimed(data.claimed)
+        window.localStorage.setItem(CLAIM_KEY, JSON.stringify(nextClaim))
+      } catch {
+        setClaimError("Your call is booked, but the offer could not be saved.")
+        savingClaim.current = false
+      }
+    }
+    window.addEventListener("message", onMessage)
+    return () => window.removeEventListener("message", onMessage)
+  }, [result, claim])
 
   const soldOut = claimed >= TOTAL_SPOTS && !claim
 
@@ -236,41 +285,16 @@ export default function FirstFiftySpin() {
             {ready && claim ? (
               <div className={booking.ready} role="status">
                 <h3>Spot {claim.spot}/{TOTAL_SPOTS} claimed</h3>
-                <p>{claim.months} months free. We’ll reach out to build and maintain your Shopify mobile app.</p>
+                <p>{claim.months} months free. Your call is booked, and this offer is assigned to that booking.</p>
               </div>
             ) : ready && result != null ? (
-              <form className={booking.form} onSubmit={submitClaim} noValidate>
+              <div className={styles.calendlyBlock}>
                 <p className={styles.resultKicker}>You unlocked</p>
                 <p className={styles.resultValue}>{result} months free</p>
-                <div className={booking.row}>
-                  <div>
-                    <label htmlFor="ff-name">Name</label>
-                    <input id="ff-name" name="name" autoComplete="name" placeholder="Jane Doe" value={form.name}
-                      onChange={(event) => setForm({ ...form, name: event.target.value })} required />
-                  </div>
-                  <div>
-                    <label htmlFor="ff-store">Store link</label>
-                    <input id="ff-store" name="storeUrl" inputMode="url" autoComplete="url" placeholder="yourbrand.com" value={form.storeUrl}
-                      onChange={(event) => setForm({ ...form, storeUrl: event.target.value })} required />
-                  </div>
-                </div>
-                <div className={booking.row}>
-                  <div>
-                    <label htmlFor="ff-email">Email</label>
-                    <input id="ff-email" name="email" type="email" autoComplete="email" placeholder="jane@brand.com" value={form.email}
-                      onChange={(event) => setForm({ ...form, email: event.target.value })} required />
-                  </div>
-                  <div>
-                    <label htmlFor="ff-phone">Phone number</label>
-                    <input id="ff-phone" name="phone" type="tel" autoComplete="tel" placeholder="(555) 555-5555" value={form.phone}
-                      onChange={(event) => setForm({ ...form, phone: event.target.value })} required />
-                  </div>
-                </div>
-                {formError && <p className={booking.fieldError}>{formError}</p>}
-                <button className={booking.cta} type="submit" disabled={submitting}>
-                  {submitting ? "Claiming…" : "Claim this offer"}
-                </button>
-              </form>
+                <p className={styles.calendlyCopy}>Book a call to claim this offer. The spot is saved to the person who books.</p>
+                <div ref={calendlyHost} className={styles.calendlyHost} />
+                {claimError && <p className={booking.fieldError}>{claimError}</p>}
+              </div>
             ) : (
               <button className={booking.cta} type="button" onClick={() => setWheelOpen(true)} disabled={!ready || soldOut}>
                 {soldOut ? "All 50 spots are claimed" : "Spin the wheel"}
@@ -331,7 +355,7 @@ export default function FirstFiftySpin() {
             </div>
             {result != null ? (
               <button className={booking.cta} type="button" onClick={() => setWheelOpen(false)}>
-                Claim this offer
+                Book a call to claim
               </button>
             ) : (
               <button ref={spinButton} className={booking.cta} type="button" onClick={spin} disabled={spinning || soldOut}>
