@@ -237,10 +237,6 @@ export default function FirstFiftySpin() {
               </Link>
               <span className={styles.badge}>FIRST FIFTY</span>
             </div>
-            <div className={styles.spots} aria-live="polite">
-              <span>Spots claimed</span>
-              <b>{claimed}/{TOTAL_SPOTS}</b>
-            </div>
             <p className={styles.eyebrow}>LIMITED SHOPIFY OFFER</p>
             <h1 id="first-fifty-title">
               Get a mobile app built for your Shopify store, <em>free for 3–6 months.</em>
@@ -249,6 +245,16 @@ export default function FirstFiftySpin() {
               The first fifty brands can spin once, then claim with their name, store link, email, and phone number.
             </p>
 
+            <div className={styles.spots} aria-live="polite">
+              <div className={styles.spotsRow}>
+                <span>Spots claimed</span>
+                <b>{claimed}/{TOTAL_SPOTS}</b>
+              </div>
+              <div className={styles.spotsTrack} aria-hidden="true">
+                <i style={{ width: `${Math.min(100, (claimed / TOTAL_SPOTS) * 100)}%` }} />
+              </div>
+            </div>
+
             {ready && claim ? (
               <div className={styles.result} role="status">
                 <p className={styles.resultKicker}>Spot {claim.spot}/{TOTAL_SPOTS} claimed</p>
@@ -256,35 +262,38 @@ export default function FirstFiftySpin() {
                 <p>We’ll reach out to build and maintain your Shopify mobile app for {claim.months} months at no cost.</p>
               </div>
             ) : ready && result != null ? (
-              <div className={styles.result}>
+              <form className={styles.form} onSubmit={submitClaim} noValidate>
                 <p className={styles.resultKicker}>You unlocked</p>
                 <p className={styles.resultValue}>{result} months free</p>
-                <p>Claim this offer with your details below.</p>
-                <form className={styles.form} onSubmit={submitClaim} noValidate>
-                  <label htmlFor="ff-name">Name</label>
-                  <input id="ff-name" name="name" autoComplete="name" placeholder="Jane Doe" value={form.name}
-                    onChange={(event) => setForm({ ...form, name: event.target.value })} required />
-                  <label htmlFor="ff-store">Store link</label>
-                  <input id="ff-store" name="storeUrl" inputMode="url" autoComplete="url" placeholder="yourbrand.com" value={form.storeUrl}
-                    onChange={(event) => setForm({ ...form, storeUrl: event.target.value })} required />
-                  <div className={styles.row}>
-                    <div>
-                      <label htmlFor="ff-email">Email</label>
-                      <input id="ff-email" name="email" type="email" autoComplete="email" placeholder="jane@brand.com" value={form.email}
-                        onChange={(event) => setForm({ ...form, email: event.target.value })} required />
-                    </div>
-                    <div>
-                      <label htmlFor="ff-phone">Phone number</label>
-                      <input id="ff-phone" name="phone" type="tel" autoComplete="tel" placeholder="(555) 555-5555" value={form.phone}
-                        onChange={(event) => setForm({ ...form, phone: event.target.value })} required />
-                    </div>
+                <div className={styles.row}>
+                  <div>
+                    <label htmlFor="ff-name">Name</label>
+                    <input id="ff-name" name="name" autoComplete="name" placeholder="Jane Doe" value={form.name}
+                      onChange={(event) => setForm({ ...form, name: event.target.value })} required />
                   </div>
-                  {formError && <p className={styles.fieldError}>{formError}</p>}
-                  <button className={styles.cta} type="submit" disabled={submitting}>
-                    {submitting ? "Claiming…" : "Claim this offer"}
-                  </button>
-                </form>
-              </div>
+                  <div>
+                    <label htmlFor="ff-store">Store link</label>
+                    <input id="ff-store" name="storeUrl" inputMode="url" autoComplete="url" placeholder="yourbrand.com" value={form.storeUrl}
+                      onChange={(event) => setForm({ ...form, storeUrl: event.target.value })} required />
+                  </div>
+                </div>
+                <div className={styles.row}>
+                  <div>
+                    <label htmlFor="ff-email">Email</label>
+                    <input id="ff-email" name="email" type="email" autoComplete="email" placeholder="jane@brand.com" value={form.email}
+                      onChange={(event) => setForm({ ...form, email: event.target.value })} required />
+                  </div>
+                  <div>
+                    <label htmlFor="ff-phone">Phone number</label>
+                    <input id="ff-phone" name="phone" type="tel" autoComplete="tel" placeholder="(555) 555-5555" value={form.phone}
+                      onChange={(event) => setForm({ ...form, phone: event.target.value })} required />
+                  </div>
+                </div>
+                {formError && <p className={styles.fieldError}>{formError}</p>}
+                <button className={styles.cta} type="submit" disabled={submitting}>
+                  {submitting ? "Claiming…" : "Claim this offer"}
+                </button>
+              </form>
             ) : (
               <button className={styles.cta} type="button" onClick={spin} disabled={!ready || spinning || soldOut}>
                 {soldOut ? "All 50 spots are claimed" : spinning ? "Spinning…" : "Spin the wheel"}
