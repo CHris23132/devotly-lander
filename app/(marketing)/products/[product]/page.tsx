@@ -17,7 +17,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { product: slug } = await params
   const product = products.find((item) => item.slug === slug)
   if (!product) return {}
-  return { title: `${product.name} | Devotly`, description: product.description }
+  return {
+    title: product.name,
+    description: product.description,
+    alternates: { canonical: `/products/${product.slug}` },
+  }
 }
 
 export default async function ProductPage({ params }: Props) {

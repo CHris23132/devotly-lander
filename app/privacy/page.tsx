@@ -3,9 +3,10 @@ import Footer from "@/components/lander/Footer.jsx"
 import Nav from "@/components/lander/Nav.jsx"
 
 export const metadata: Metadata = {
-  title: "Privacy Policy — Devotly",
+  title: "Privacy Policy",
   description:
     "How Devotly collects, uses, shares, and retains information for Shopify merchants and their shoppers.",
+  alternates: { canonical: "/privacy" },
 }
 
 export default function PrivacyPage() {

@@ -5,8 +5,9 @@ import { products } from "@/components/lander/redesign/productCatalog"
 import styles from "@/components/lander/redesign/Marketing.module.css"
 
 export const metadata: Metadata = {
-  title: "Products | Devotly",
+  title: "Products",
   description: "Explore Devotly’s Shopify mobile app, AI agents, and rewards programs.",
+  alternates: { canonical: "/products" },
 }
 
 export default function ProductsPage() {

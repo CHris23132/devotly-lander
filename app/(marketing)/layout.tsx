@@ -14,6 +14,8 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
         <nav aria-label="Footer">
           <Link href="/products">Products</Link>
           {siteLinks.map(({ href, label }) => <Link key={href} href={href}>{label}</Link>)}
+          <Link href="/book-a-call">Book a Call</Link>
+          <Link href="/coupon-book">Coupon Book</Link>
           <Link href="/privacy">Privacy</Link>
         </nav>
       </footer>

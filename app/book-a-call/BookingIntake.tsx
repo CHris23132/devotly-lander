@@ -43,7 +43,9 @@ function StorePreview({ designCall }: { designCall: boolean }) {
   return (
     <section className={styles.visual} aria-label="Example brand apps built with Devotly">
       <div className={styles.top}>
-        <Link className={styles.logo} href="/" aria-label="Devotly home">devotly</Link>
+        <Link className={styles.logo} href="/" aria-label="Devotly home">
+          <Image src="/logo.png" alt="Devotly" width={148} height={49} priority />
+        </Link>
         <span className={styles.call}>{designCall ? "FREE DESIGN CALL" : "BOOK A CALL"} · 20 MIN</span>
       </div>
       <div className={styles.stage}>

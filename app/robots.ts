@@ -1,10 +1,5 @@
 import type { MetadataRoute } from "next"
-
-function siteUrl() {
-  const fromEnv = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "")
-  if (fromEnv && !fromEnv.includes("localhost")) return fromEnv
-  return "https://www.devotly.app"
-}
+import { siteUrl } from "@/lib/site"
 
 export default function robots(): MetadataRoute.Robots {
   const base = siteUrl()
@@ -13,13 +8,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: [
-        "/about",
-        "/coupon-book/admin",
-        "/my-book/",
-        "/unsubscribe",
-        "/api/",
-      ],
+      disallow: ["/about", "/coupon-book/admin", "/my-book/", "/unsubscribe", "/api/"],
     },
     sitemap: `${base}/sitemap.xml`,
     host: base,

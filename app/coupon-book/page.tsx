@@ -1,8 +1,15 @@
+import type { Metadata } from "next"
 import Link from "next/link"
 import { Button } from "@/components/ui/Button"
 import Logo from "@/components/lander/Logo.jsx"
 import { INDUSTRY_LABELS, INDUSTRY_TEMPLATES } from "@/lib/industry-templates"
 import type { Industry } from "@prisma/client"
+
+export const metadata: Metadata = {
+  title: "Digital Coupon Book",
+  description: "Win back past customers with a digital coupon book sent by text.",
+  alternates: { canonical: "/coupon-book" },
+}
 
 const STEPS = [
   "Upload your customer book",

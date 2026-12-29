@@ -3,8 +3,9 @@ import Link from "next/link"
 import styles from "@/components/lander/redesign/Marketing.module.css"
 
 export const metadata: Metadata = {
-  title: "Support | Devotly",
+  title: "Support",
   description: "Find answers about Devotly’s mobile app, AI agents, loyalty rewards, pricing, and Coupon Book account access.",
+  alternates: { canonical: "/support" },
 }
 
 const questions = [

@@ -4,8 +4,9 @@ import styles from "@/components/lander/redesign/Marketing.module.css"
 import buttons from "@/components/lander/redesign/Hero.module.css"
 
 export const metadata: Metadata = {
-  title: "How It Works | Devotly",
+  title: "How It Works",
   description: "See how Devotly connects a Shopify store, sets up rewards, and turns order history into approved campaigns.",
+  alternates: { canonical: "/how-it-works" },
 }
 
 const steps = [

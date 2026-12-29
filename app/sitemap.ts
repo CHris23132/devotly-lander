@@ -1,11 +1,6 @@
 import type { MetadataRoute } from "next"
 import { products } from "@/components/lander/redesign/productCatalog"
-
-function siteUrl() {
-  const fromEnv = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "")
-  if (fromEnv && !fromEnv.includes("localhost")) return fromEnv
-  return "https://www.devotly.app"
-}
+import { siteUrl } from "@/lib/site"
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = siteUrl()

@@ -2,8 +2,9 @@ import type { Metadata } from "next"
 import BookingIntake from "./BookingIntake"
 
 export const metadata: Metadata = {
-  title: "Book a Call | Devotly",
+  title: "Book a Call",
   description: "Tell us about your Shopify store and explore what Devotly could do for your brand.",
+  alternates: { canonical: "/book-a-call" },
 }
 
 function schedulingUrl(value: string | undefined) {
