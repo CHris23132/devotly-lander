@@ -167,6 +167,12 @@ export default function BookingIntake({
         <div className={styles.grid}>
           <StorePreview designCall={designCall} />
           <section className={styles.formside} aria-labelledby="booking-title">
+            <div className={styles.mobileTop}>
+              <Link className={styles.logo} href="/" aria-label="Devotly home">
+                <Image src="/logo.png" alt="Devotly" width={148} height={49} priority />
+              </Link>
+              <span className={styles.call}>{designCall ? "FREE DESIGN CALL" : "BOOK A CALL"} · 20 MIN</span>
+            </div>
             <div className={styles.team}>
               <div className={styles.avatars} aria-hidden="true">
                 {[1, 2, 3, 4].map((person) => (

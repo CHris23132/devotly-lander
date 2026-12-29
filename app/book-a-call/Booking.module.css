@@ -230,6 +230,7 @@
     background:radial-gradient(640px 460px at 88% 0,#ffffff 0,#eef5ff 58%,#e2efff 100%);
     border-left:1px solid #e1ecfb;
   }
+  .mobileTop{display:none}
   .team{display:flex;align-items:center;gap:13px;margin-bottom:22px}
   .avatars{display:flex;flex:none}
   .avatars img{
@@ -319,8 +320,14 @@
   @media (max-width:880px){
     .canvas{padding:0;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
     .page{border-radius:0;border:0;box-shadow:none;max-width:none}
-    .grid{grid-template-columns:1fr;min-height:0}
-    .visual{padding:18px 18px 18px}
+    .grid{display:flex;flex-direction:column;min-height:0}
+    .formside{order:1;padding:18px 22px 36px;border-left:0;border-top:0}
+    .visual{order:2;padding:18px 18px 18px;border-top:1px solid #e1ecfb}
+    .visual .top{display:none}
+    .mobileTop{
+      display:flex;justify-content:space-between;align-items:center;gap:12px;
+      margin-bottom:22px;
+    }
     .stage{flex-direction:column;padding:18px 0 4px;gap:18px}
     .phone{height:452px;min-height:452px}
     .callouts{
@@ -331,7 +338,6 @@
     .callout::before,.callout::after{display:none}
     .callout b{font-size:12.5px}
     .callout span{font-size:11px}
-    .formside{padding:30px 22px 36px;border-left:0;border-top:1px solid #e1ecfb}
     .formside h1{max-width:none}
   }
   @media (max-width:420px){
