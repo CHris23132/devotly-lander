@@ -174,14 +174,15 @@ export default function FirstFiftySpin() {
     const host = calendlyHost.current
     if (!host) return
 
-    const url = `${CALENDLY_URL}?utm_source=first-fifty&utm_campaign=${result}-months`
+    const url = `${CALENDLY_URL}?utm_source=first-fifty&utm_campaign=${result}-months&hide_event_type_details=1&hide_gdpr_banner=1`
     host.innerHTML = ""
     const widget = document.createElement("div")
     widget.className = "calendly-inline-widget"
     widget.dataset.url = url
-    widget.dataset.resize = "true"
-    widget.style.minWidth = "320px"
-    widget.style.height = "700px"
+    widget.dataset.resize = "false"
+    widget.style.minWidth = "0"
+    widget.style.width = "100%"
+    widget.style.height = "100%"
     host.appendChild(widget)
 
     let cancelled = false
@@ -245,14 +246,15 @@ export default function FirstFiftySpin() {
   }, [result, claim])
 
   const soldOut = claimed >= TOTAL_SPOTS && !claim
+  const claiming = ready && result != null && !claim
 
   return (
-    <div className={booking.canvas}>
-      <main className={booking.page}>
-        <div className={booking.grid}>
+    <div className={`${booking.canvas} ${claiming ? styles.claiming : ""}`}>
+      <main className={`${booking.page} ${claiming ? styles.claimPage : ""}`}>
+        <div className={`${booking.grid} ${claiming ? styles.claimGrid : ""}`}>
           <StorePreview badge="FIRST FIFTY · SHOPIFY" />
 
-          <section className={booking.formside} aria-labelledby="first-fifty-title">
+          <section className={`${booking.formside} ${claiming ? styles.claimSide : ""}`} aria-labelledby="first-fifty-title">
             <div className={booking.mobileTop}>
               <Link className={booking.logo} href="/" aria-label="Devotly home">
                 <Image src="/logo.png" alt="Devotly" width={148} height={49} priority />

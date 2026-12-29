@@ -11,10 +11,37 @@ h1.title{max-width:none}
 .spotsTrack i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#2f74ff,#124fd2)}
 .resultKicker{margin:18px 0 0;color:#1757e8;font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase}
 .resultValue{margin:4px 0 0;font-size:28px;letter-spacing:-.04em;font-weight:800}
-.calendlyBlock{margin-top:4px}
-.calendlyCopy{margin:8px 0 12px;color:#40536f;font-size:14px;line-height:1.45}
-.calendlyHost{min-width:0;margin:0 -8px}
-.calendlyHost :global(.calendly-inline-widget){min-width:320px;height:700px}
+.calendlyBlock{margin-top:4px;min-width:0}
+.calendlyCopy{margin:6px 0 10px;color:#40536f;font-size:13px;line-height:1.4}
+.calendlyHost{
+  min-width:0;
+  height:560px;
+  overflow:hidden;
+  border:1px solid #d7e5f7;
+  border-radius:18px;
+  background:#fff;
+}
+.calendlyHost :global(.calendly-inline-widget),
+.calendlyHost :global(.calendly-inline-widget iframe){
+  min-width:0 !important;
+  width:100% !important;
+  height:100% !important;
+  border:0;
+}
+@media (min-width:881px){
+  .claimPage{height:min(724px,calc(100dvh - 36px))}
+  .claimGrid{height:100%;min-height:0}
+  .claimSide{
+    justify-content:flex-start;
+    overflow:auto;
+    padding-top:26px;
+    padding-bottom:20px;
+  }
+}
+@media (max-width:880px){
+  .claimSide{padding-left:14px;padding-right:14px}
+  .calendlyHost{height:620px}
+}
 
 .overlay{
   position:fixed;inset:0;z-index:40;
