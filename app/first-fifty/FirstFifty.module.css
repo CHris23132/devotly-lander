@@ -113,12 +113,6 @@
 .resultKicker{margin:0;color:var(--blue);font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase}
 .resultValue{margin:6px 0 8px;font-size:32px;letter-spacing:-.04em;font-weight:800}
 .result p{margin:0;color:var(--ink-soft);line-height:1.5}
-.odds{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.odds li{
-  background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center;
-}
-.odds b{display:block;font-size:12px}
-.odds span{display:block;margin-top:3px;color:var(--blue);font-size:12px;font-weight:800}
 .micro{text-align:center;color:#8494ab;font-size:10.5px;line-height:1.45;margin-top:17px}
 .micro a{color:var(--blue);font-weight:700}
 
@@ -130,7 +124,6 @@
   .visual{order:2;padding:18px;border-top:1px solid #e1ecfb}
   .visual .top{display:none}
   .mobileTop{display:flex;margin-bottom:22px}
-  .odds{grid-template-columns:repeat(2,minmax(0,1fr))}
   .wheelWrap{width:min(340px,92%);--label-radius:86px}
 }
 

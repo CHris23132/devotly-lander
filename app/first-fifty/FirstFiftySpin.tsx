@@ -124,7 +124,7 @@ export default function FirstFiftySpin() {
               Get a mobile app built for your Shopify store, <em>free for 3–6 months.</em>
             </h1>
             <p className={styles.lede}>
-              The first fifty brands can spin once. Most wins land on 3 months. 6 months is rare, but possible.
+              The first fifty brands can spin once and unlock 3 to 6 months of a free Shopify mobile app.
             </p>
 
             {ready && result != null ? (
@@ -142,14 +142,6 @@ export default function FirstFiftySpin() {
               </button>
             )}
 
-            <ul className={styles.odds}>
-              {PRIZES.map((prize) => (
-                <li key={prize.months}>
-                  <b>{prize.months} months</b>
-                  <span>{prize.weight}%</span>
-                </li>
-              ))}
-            </ul>
             <p className={styles.micro}>
               One spin per visitor. Offer for the first fifty Shopify brands.{" "}
               <Link href="/privacy">Privacy policy</Link>.
