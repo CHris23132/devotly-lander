@@ -210,16 +210,11 @@ export default function ReviewPage() {
   return (
     <main className={styles.page}>
       <div className={styles.card}>
-        <header className={styles.company}>
-          {view?.storeLogoUrl ? (
-            <img className={styles.logo} src={view.storeLogoUrl} alt="" />
-          ) : (
-            <span className={styles.mark} aria-hidden="true">{storeName.slice(0, 1).toUpperCase()}</span>
-          )}
-          <div>
-            <p className={styles.kicker}>Review request</p>
-            <p className={styles.store}>{view ? storeName : "Loading your review"}</p>
-          </div>
+        <header className={styles.brand}>
+          <h1>{view ? `Your review for ${storeName}` : "Your review"}</h1>
+          <p className={styles.brandCopy}>
+            {view ? "Tell us about your purchase. A photo or video helps other shoppers." : "Loading your review."}
+          </p>
         </header>
 
         {view ? (
@@ -231,13 +226,11 @@ export default function ReviewPage() {
             )}
             <div>
               <p className={styles.productKicker}>Your purchase</p>
-              <h1>{view.productTitle}</h1>
+              <p className={styles.productTitle}>{view.productTitle}</p>
               <p className={styles.greeting}>{greeting}</p>
             </div>
           </section>
-        ) : (
-          <h1 className={styles.loadingTitle}>Write a review</h1>
-        )}
+        ) : null}
 
         {error ? <p className={styles.error}>{error}</p> : null}
         {done ? <p className={styles.done}>{done}</p> : null}
