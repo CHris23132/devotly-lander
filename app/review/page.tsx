@@ -79,12 +79,25 @@ export default function ReviewPage() {
   const [title, setTitle] = useState("")
   const [body, setBody] = useState("")
   const [displayName, setDisplayName] = useState("")
-  const [consent, setConsent] = useState(false)
   const [files, setFiles] = useState<Attached[]>([])
+  const [legal, setLegal] = useState<"terms" | "privacy" | null>(null)
   const [busy, setBusy] = useState(false)
   const [done, setDone] = useState<string | null>(null)
   const filesRef = useRef<Attached[]>([])
   filesRef.current = files
+
+  useEffect(() => {
+    const html = document.documentElement
+    const body = document.body
+    const previousHtml = html.style.background
+    const previousBody = body.style.background
+    html.style.background = "#000"
+    body.style.background = "#000"
+    return () => {
+      html.style.background = previousHtml
+      body.style.background = previousBody
+    }
+  }, [])
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
@@ -119,6 +132,15 @@ export default function ReviewPage() {
       filesRef.current.forEach((file) => URL.revokeObjectURL(file.previewUrl))
     }
   }, [])
+
+  useEffect(() => {
+    if (!legal) return
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setLegal(null)
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [legal])
 
   const rewardNotes = useMemo(() => {
     if (!view) return []
@@ -174,10 +196,6 @@ export default function ReviewPage() {
       setError("Add a written review or a photo or video.")
       return
     }
-    if (files.length && !consent) {
-      setError("Please allow the store to use your photos and videos.")
-      return
-    }
     setBusy(true)
     setError(null)
     try {
@@ -190,7 +208,7 @@ export default function ReviewPage() {
           title,
           body,
           displayName,
-          consent,
+          consent: true,
           media: files.map((file) => ({ storagePath: file.storagePath })),
         }),
       })
@@ -211,26 +229,20 @@ export default function ReviewPage() {
     <main className={styles.page}>
       <div className={styles.card}>
         <header className={styles.brand}>
-          <h1>{view ? `Your review for ${storeName}` : "Your review"}</h1>
+          {view ? <p className={styles.store}>{storeName}</p> : null}
+          <h1>Your review</h1>
+          {view ? <p className={styles.productTitle}>{view.productTitle}</p> : null}
           <p className={styles.brandCopy}>
-            {view ? "Tell us about your purchase. A photo or video helps other shoppers." : "Loading your review."}
+            {view ? `${greeting} A photo or video helps other shoppers.` : "Loading your review."}
           </p>
         </header>
-
-        {view ? (
-          <section className={styles.product} aria-label="Purchase">
-            {view.productImageUrl ? (
-              <img className={styles.productImage} src={view.productImageUrl} alt={view.productTitle} />
-            ) : (
-              <span className={styles.productFallback} aria-hidden="true">{view.productTitle.slice(0, 1)}</span>
-            )}
-            <div>
-              <p className={styles.productKicker}>Your purchase</p>
-              <p className={styles.productTitle}>{view.productTitle}</p>
-              <p className={styles.greeting}>{greeting}</p>
-            </div>
-          </section>
-        ) : null}
+        <div className={styles.photo}>
+          {view?.productImageUrl ? (
+            <img className={styles.hero} src={view.productImageUrl} alt={view.productTitle} />
+          ) : (
+            <div className={styles.heroFallback} aria-hidden="true">{view ? view.productTitle.slice(0, 1) : ""}</div>
+          )}
+        </div>
 
         {error ? <p className={styles.error}>{error}</p> : null}
         {done ? <p className={styles.done}>{done}</p> : null}
@@ -301,23 +313,52 @@ export default function ReviewPage() {
                   ))}
                 </ul>
               ) : null}
-              {files.length ? (
-                <label className={styles.consent}>
-                  <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
-                  <span>I allow {storeName} to use my photos and videos in marketing.</span>
-                </label>
-              ) : null}
               {rewardNotes.map((note) => (
                 <p key={note} className={styles.reward}>{note}</p>
               ))}
             </section>
 
+            <p className={styles.agree}>
+              By continuing you agree to {storeName}&apos;s{" "}
+              <button type="button" onClick={() => setLegal("terms")}>Terms and Conditions</button>
+              {" "}and{" "}
+              <button type="button" onClick={() => setLegal("privacy")}>Privacy Policy</button>.
+            </p>
             <button className={styles.submit} type="submit" disabled={busy}>
-              {busy ? "Working…" : "Submit review"}
+              {busy ? "Working…" : "Agree & Submit"}
             </button>
           </form>
         ) : null}
       </div>
+
+      {legal ? (
+        <div className={styles.overlay} role="presentation" onClick={() => setLegal(null)}>
+          <div
+            className={styles.legal}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="review-legal-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button className={styles.close} type="button" onClick={() => setLegal(null)} aria-label="Close">×</button>
+            <p className={styles.legalKicker}>{storeName}</p>
+            <h2 id="review-legal-title">{legal === "terms" ? "Terms and Conditions" : "Privacy Policy"}</h2>
+            {legal === "terms" ? (
+              <div className={styles.legalBody}>
+                <p>These placeholder terms cover reviews submitted to {storeName}.</p>
+                <p>By selecting Agree & Submit, you confirm the review is your own experience with the purchase, and you allow {storeName} to publish the review, including any photos or videos you attach.</p>
+                <p>The store may decline, edit for length, or remove a review that is unlawful, abusive, or unrelated to the product.</p>
+              </div>
+            ) : (
+              <div className={styles.legalBody}>
+                <p>This placeholder privacy policy explains how {storeName} uses review details.</p>
+                <p>The store receives the rating, review text, display name, and any photos or videos you attach, together with the purchase this review request was sent for.</p>
+                <p>That information is used to publish and manage the review. Contact the store if you want a published review updated or removed.</p>
+              </div>
+            )}
+          </div>
+        </div>
+      ) : null}
     </main>
   )
 }
