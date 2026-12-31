@@ -23,7 +23,7 @@ export default function PrivacyPage() {
               Devotly Privacy Policy
             </h1>
             <p className="mt-4 text-sm font-semibold text-[var(--dev-muted)]">
-              Last updated: November 25, 2026 ·{" "}
+              Last updated: December 31, 2026 ·{" "}
               <a href="https://devotly.app" className="text-[var(--dev-accent)] hover:underline">
                 devotly.app
               </a>
@@ -32,7 +32,7 @@ export default function PrivacyPage() {
             <div className="privacy-prose mt-10 space-y-6 text-[15px] leading-relaxed text-[var(--dev-muted)]">
               <p>
                 Devotly is a loyalty app for Shopify merchants. It runs a merchant’s loyalty program (points, rewards,
-                referrals, and welcome offers), its AI Operator campaigns (personalized offers such as win-back,
+                referrals, and welcome offers), its AI Agent Workforce campaigns (personalized offers such as win-back,
                 order-value, and first-purchase campaigns), and its done-for-you mobile app. This policy explains what
                 information Devotly collects, how it is used, who it is shared with, how long it is kept, and the
                 choices you have.
@@ -116,7 +116,7 @@ export default function PrivacyPage() {
                     mobile app.
                   </li>
                   <li>
-                    <strong>Personalize offers and campaigns (AI Operator):</strong> decide which offer to show a
+                    <strong>Personalize offers and campaigns (AI Agent Workforce):</strong> decide which offer to show a
                     shopper and when, within the caps the merchant sets. The AI works from minimized, de-identified
                     inputs — purchase patterns and opaque customer identifiers — not from shoppers’ names or email
                     addresses.
@@ -190,7 +190,7 @@ export default function PrivacyPage() {
                     <strong>Twilio</strong> — SMS delivery for loyalty and campaign messages.
                   </li>
                   <li>
-                    <strong>OpenAI</strong> — the AI provider for the AI Operator. It receives only minimized,
+                    <strong>OpenAI</strong> — the AI provider for the AI Agent Workforce. It receives only minimized,
                     de-identified inputs (purchase patterns and opaque customer identifiers, not names or email
                     addresses). It is a paid API service, which does not train on API inputs by default.
                   </li>
@@ -215,9 +215,10 @@ export default function PrivacyPage() {
                     remains enrolled in that merchant’s loyalty program.
                   </li>
                   <li>
-                    <strong>On uninstall:</strong> when a merchant uninstalls Devotly from their Shopify store, the
-                    merchant’s Devotly data is deleted, including through Shopify’s data-erasure and uninstall
-                    processes.
+                    <strong>On uninstall:</strong> when a merchant uninstalls Devotly from their Shopify store, access
+                    tokens are deleted immediately and the merchant’s loyalty data is retained for up to 90 days (so a
+                    reinstall can restore the program), then purged. Shopify’s shop-erasure process deletes it
+                    immediately.
                   </li>
                   <li>
                     <strong>On an erasure request:</strong> when a shopper or merchant asks for their personal
@@ -231,7 +232,7 @@ export default function PrivacyPage() {
                 <h2>6. Data security</h2>
                 <p>
                   Devotly collects only the information needed to run the service and minimizes personal information
-                  wherever possible (for example, the AI Operator works from patterns and opaque identifiers, not names
+                  wherever possible (for example, the AI Agent Workforce works from patterns and opaque identifiers, not names
                   or email addresses). Access tokens and credentials are encrypted at rest, access to personal
                   information is limited to what each function needs, and data is transmitted over encrypted
                   connections. No method of transmission or storage is completely secure, and Devotly cannot guarantee
@@ -278,10 +279,10 @@ export default function PrivacyPage() {
                 <p>If you have questions about this policy, or wish to exercise your rights, contact Devotly:</p>
                 <ul>
                   <li>
-                    <strong>Email:</strong> [FILL IN — privacy contact email]
+                    <strong>Email:</strong> play3dinc@gmail.com
                   </li>
                   <li>
-                    <strong>Mailing address:</strong> [FILL IN — business mailing address]
+                    <strong>Mailing address:</strong> 9 Kemano Road, Aurora, Ontario, Canada
                   </li>
                   <li>
                     <strong>Website:</strong>{" "}
